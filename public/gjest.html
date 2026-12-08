@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Kvist</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1a18'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM19 19h4v4h-4z' fill='%23f3efe9'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
+    <link rel="stylesheet" href="/bok.css?v=1">
+</head>
+<body>
+    <header class="topp">
+        <p class="merke" id="merke">Kvist</p>
+        <h1 id="navn">&nbsp;</h1>
+        <p class="velkomst" id="velkomst" hidden></p>
+    </header>
+
+    <main>
+        <p class="melding" id="melding" role="status">Henter siden ...</p>
+
+        <section id="praktisk" hidden>
+            <div class="tider" id="tider" hidden>
+                <div><span>Innsjekk</span><b id="innsjekk"></b></div>
+                <div><span>Utsjekk</span><b id="utsjekk"></b></div>
+            </div>
+            <div class="kort wifi" id="wifi" hidden>
+                <h2>Wifi</h2>
+                <dl>
+                    <dt>Nettverk</dt><dd id="wifi-navn"></dd>
+                    <dt>Passord</dt><dd id="wifi-passord"></dd>
+                </dl>
+                <button type="button" class="knapp lys liten" id="kopier">Kopier passordet</button>
+            </div>
+            <div id="punkter"></div>
+        </section>
+
+        <section id="bok" hidden>
+            <h2 id="bok-tittel">Hilsener</h2>
+            <button type="button" class="knapp bred" id="skriv">Skriv en hilsen</button>
+
+            <form class="kort" id="skjema" hidden novalidate>
+                <label class="felt">
+                    <span>Navn</span>
+                    <input type="text" name="navn" id="f-navn" maxlength="60" autocomplete="name" required>
+                </label>
+                <label class="felt">
+                    <span><span id="f-tur-tekst">Tur eller anledning</span> <small>(valgfritt)</small></span>
+                    <input type="text" name="tur" id="f-tur" maxlength="80">
+                </label>
+                <label class="felt">
+                    <span>Hilsen</span>
+                    <textarea name="tekst" id="f-tekst" maxlength="1500" required></textarea>
+                </label>
+                <label class="felle" aria-hidden="true">Nettside
+                    <input type="text" name="nettside" tabindex="-1" autocomplete="off">
+                </label>
+
+                <div class="forhand" id="forhand" hidden>
+                    <img id="forhand-bilde" alt="Bildet du har valgt">
+                    <button type="button" class="knapp lys liten" id="fjern-bilde">Fjern</button>
+                </div>
+                <label class="felt" id="velg-bilde">
+                    <span>Bilde <small>(valgfritt)</small></span>
+                    <input type="file" id="f-bilde" accept="image/*">
+                </label>
+
+                <div id="kontroll"></div>
+                <p class="varsel feil" id="skjema-feil" role="alert" hidden></p>
+                <div class="rad">
+                    <button type="submit" class="knapp" id="send">Send hilsen</button>
+                    <button type="button" class="knapp lys" id="avbryt">Avbryt</button>
+                </div>
+            </form>
+
+            <p class="varsel" id="takk" role="status" hidden></p>
+
+            <div id="hilsener"></div>
+            <p class="melding" id="tom" hidden></p>
+            <p class="under"><button type="button" class="knapp lys" id="flere" hidden>Vis eldre hilsener</button></p>
+        </section>
+    </main>
+
+    <footer><a href="/">Laget med Kvist</a></footer>
+
+    <script src="/gjest.js?v=1"></script>
+</body>
+</html>

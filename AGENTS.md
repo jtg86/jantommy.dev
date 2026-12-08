@@ -1,16 +1,18 @@
 # AGENTS.md — Guidance for AI coding agents
 
 ## Project overview
-Static landing page: `index.html`, `styles.css`, `script.js`. No build step, package manager or test framework.
-The site is a Norwegian test page for "Kvist", a laser-engraved wooden QR sign. It has three variants (`#hytte`, `#bat`, `#utleie`); the copy and prices for each live in `VARIANTER` in `script.js`, and `index.html` holds the default (hytte) text. The signs are SVG drawn by `skiltSVG()`. The pre-order form sends nothing while `SKJEMA_ADRESSE` is empty. `museum/` is a separately built demo — don't edit it by hand.
+Landing page in `public/` (`index.html`, `styles.css`, `script.js`, no build step), plus the working guestbook: guest page (`public/gjest.*`), owner page (`public/eier.*`), API in `functions/` (Cloudflare Pages Functions, shared code in `src/felles.js`), D1 schema in `migrations/`, photos in R2. Bindings are in `wrangler.toml`. No test framework.
+The site is a Norwegian test page for "Kvist", a laser-engraved wooden QR sign. It has three variants (`#hytte`, `#bat`, `#utleie`); the copy and prices for each live in `VARIANTER` in `script.js`, and `index.html` holds the default (hytte) text. The signs are SVG drawn by `skiltSVG()`. The pre-order form sends nothing while `SKJEMA_ADRESSE` is empty. `public/museum/` is a separately built demo — don't edit it by hand.
 Write Norwegian copy with a plain `e`, never `é` or `ë`.
-Browsers keep `styles.css` and `script.js` for hours, so raise the `?v=` number on both in `index.html` whenever either file changes.
-`_headers` sets the security headers, including the Content-Security-Policy; a new external host (script, font, form endpoint) must be added there or the browser blocks it.
+Browsers keep `styles.css` and `script.js` for hours, so raise the `?v=` number on both in `index.html` whenever either file changes. The same goes for `bok.css`, `gjest.js` and `eier.js` in `gjest.html` and `eier.html`.
+User text (names, greetings, rental info) is only ever put in the page with `textContent`, never `innerHTML`. Every owner route must go through `finnEier()` and scope its query to that sign's id.
+`public/_headers` sets the security headers, including the Content-Security-Policy; a new external host (script, font, form endpoint) must be added there or the browser blocks it.
 
 ## Build / lint / test commands
-- **Run locally**: open `index.html` in a browser (or use `npx serve .` / VS Code Live Server).
-- **Lint CSS**: `npx stylelint "*.css"` (install stylelint first if needed).
-- **Lint JS**: `npx eslint script.js` (install eslint first if needed).
+- **Run locally**: `npm install`, `npm run db:lokal`, then `npm run dev` (http://localhost:8788, local D1 and R2).
+- **Make a test sign**: `npm run skilt -- --type hytte --navn "Fjellro" --lokal`.
+- **Lint CSS**: `npx stylelint "public/*.css"` (install stylelint first if needed).
+- **Lint JS**: `npx eslint public/*.js functions src` (install eslint first if needed).
 - No automated tests exist; manual browser verification is the norm.
 
 ## Code style guidelines

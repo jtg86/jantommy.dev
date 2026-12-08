@@ -1,0 +1,14 @@
+{
+    "name": "jantommy-dev",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "wrangler pages dev --port 8788",
+        "db:lokal": "wrangler d1 migrations apply kvist --local",
+        "db:prod": "wrangler d1 migrations apply kvist --remote",
+        "skilt": "node verktoy/nytt-skilt.mjs"
+    },
+    "devDependencies": {
+        "wrangler": "^4.172.0"
+    }
+}

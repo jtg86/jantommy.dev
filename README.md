@@ -4,13 +4,22 @@ A landing page that tests demand for **Kvist** (working title): a laser-engraved
 wooden QR sign with a digital guestbook behind it. Nothing is sold yet, and the
 pre-order form runs in test mode.
 
-Static site, no build step: `index.html`, `styles.css`, `script.js`
-(plus the separate Arendal Museum demo in `museum/`).
+Two parts:
 
-## Preview locally
+- **Landing page** in `public/`: `index.html`, `styles.css`, `script.js`
+  (plus the separate Arendal Museum demo in `public/museum/`). No build step.
+- **The guestbook itself**: guest page, owner page and an API on Cloudflare
+  Pages Functions, with greetings in D1 and photos in R2. See
+  [The guestbook](#the-guestbook).
+
+## Run locally
 ```bash
-python3 -m http.server 4173 --directory .
+npm install
+npm run db:lokal
+npm run dev
 ```
+This serves everything on http://localhost:8788 with a local database and a
+local photo store in `.wrangler/` (not committed).
 
 ## The page
 One page with three front pages, chosen with the tabs or the URL hash:
@@ -32,15 +41,59 @@ One page with three front pages, chosen with the tabs or the URL hash:
 `SKJEMA_ADRESSE` at the top of `script.js` is empty, so the form only shows a
 test-mode message and sends nothing. Set it to an endpoint that accepts a JSON
 `POST` to start collecting pre-orders, and add that host to `connect-src` in
-`_headers`.
+`public/_headers`.
+
+## The guestbook
+Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
+
+| URL | Who | What |
+|---|---|---|
+| `/s/<kode>` | Guests | The QR code engraved on the sign. Read the book, write a greeting, add a photo. Rental signs show check-in, wifi and guides. |
+| `/eier#<nokkel>` | Owner | The QR code on the owner card. Approve, hide and delete greetings, edit name, welcome text and rental info. |
+
+```bash
+npm run skilt -- --type hytte --navn "Fjellro" --lokal
+```
+`--type` is `hytte`, `bat` or `utleie`. `--lokal` saves to the local database,
+`--prod` to the real one, and `--godkjenning` makes new greetings wait for the
+owner. The owner key is printed once and only its SHA-256 hash is stored, so
+a lost owner card means making a new key by hand.
+
+How it fits together:
+
+- `public/gjest.html` + `gjest.js` and `public/eier.html` + `eier.js` are the
+  two pages; `public/bok.css` themes them per sign type.
+- `functions/` is the API (file path = route), sharing `src/felles.js`.
+  `functions/s/[kode].js` serves `gjest.html` for every sign code.
+- `migrations/` holds the D1 schema: `skilt` (one row per sign) and `hilsen`.
+- Photos are shrunk to 1600 px JPEG in the browser before upload, which also
+  strips location data. The server only accepts JPEG up to 1.5 MB.
+- Limits live in `GRENSER` in `src/felles.js`: 5 greetings per sender per hour,
+  60 per sign per day and 300 per sign per year.
+- Photos of greetings that are waiting or hidden are only served with the
+  owner key.
+- Turnstile is off until `TURNSTILE_NOKKEL` (site key) and
+  `TURNSTILE_HEMMELIGHET` (secret) are set on the Pages project.
+
+### First rollout
+`wrangler.toml` has a placeholder `database_id`, so this must be done once
+before the branch can deploy:
+
+1. Turn on R2 in the Cloudflare dashboard, then `npx wrangler login`.
+2. `npx wrangler d1 create kvist --location weur` and put the id it prints in
+   `wrangler.toml`.
+3. `npx wrangler r2 bucket create kvist-bilder --location weur`
+4. `npm run db:prod`
 
 ## Deploy
 Cloudflare Pages serves the `main` branch, and every other branch gets a preview
-at `<branch>.jantommydev.pages.dev`. The only external dependencies are Google
-Fonts and `qrcode-generator` from cdnjs.
+at `<branch>.jantommydev.pages.dev`. `wrangler.toml` tells Pages to publish
+`public/` and binds the database (`DB`) and the bucket (`BILDER`). The only
+external dependencies are Google Fonts and `qrcode-generator` from cdnjs.
 
 Browsers cache `styles.css` and `script.js` for hours. Raise the `?v=` number on
-both in `index.html` when either file changes, or returning visitors get the new
+both in `index.html` when either file changes (and on `bok.css`, `gjest.js`
+and `eier.js` in `gjest.html` and `eier.html`), or returning visitors get the new
 page with the old styles.
 
 ## History

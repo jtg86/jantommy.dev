@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Eierside · Kvist</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d1a18'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM19 19h4v4h-4z' fill='%23f3efe9'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
+    <link rel="stylesheet" href="/bok.css?v=1">
+</head>
+<body>
+    <header class="topp">
+        <p class="merke">Eierside</p>
+        <h1 id="navn">&nbsp;</h1>
+        <p class="velkomst" id="teller" hidden></p>
+    </header>
+
+    <main>
+        <p class="melding" id="melding" role="status">Henter siden ...</p>
+
+        <div id="innhold" hidden>
+            <nav class="faner" aria-label="Deler av eiersiden">
+                <button type="button" data-fane="hilsener" aria-pressed="true">Hilsener</button>
+                <button type="button" data-fane="innstillinger" aria-pressed="false">Innstillinger</button>
+                <button type="button" data-fane="lenke" aria-pressed="false">Gjestelenke</button>
+            </nav>
+
+            <section id="fane-hilsener">
+                <div class="filter" id="filter">
+                    <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+                    <button type="button" data-filter="venter" aria-pressed="false">Venter</button>
+                    <button type="button" data-filter="skjult" aria-pressed="false">Skjult</button>
+                </div>
+                <p class="varsel feil" id="liste-feil" role="alert" hidden></p>
+                <div id="hilsener"></div>
+                <p class="melding" id="tom" hidden></p>
+            </section>
+
+            <section id="fane-innstillinger" hidden>
+                <form id="innstillinger" novalidate>
+                    <label class="felt">
+                        <span>Navn på stedet</span>
+                        <input type="text" id="i-navn" maxlength="60" required>
+                    </label>
+                    <label class="felt">
+                        <span>Velkomsttekst <small>(valgfritt)</small></span>
+                        <textarea id="i-velkomst" maxlength="1500"></textarea>
+                    </label>
+                    <label class="kryss">
+                        <input type="checkbox" id="i-gjestebok">
+                        <span>Gjestene kan skrive hilsener<small>Skru av for å skjule gjesteboka helt.</small></span>
+                    </label>
+                    <label class="kryss">
+                        <input type="checkbox" id="i-godkjenning">
+                        <span>Jeg vil godkjenne hilsener først<small>Nye hilsener vises ikke før du har godkjent dem her.</small></span>
+                    </label>
+
+                    <fieldset id="i-utleie" hidden>
+                        <legend>Praktisk informasjon</legend>
+                        <div class="rad">
+                            <label class="felt"><span>Innsjekk</span><input type="text" id="i-innsjekk" maxlength="80" placeholder="Fra kl. 15"></label>
+                            <label class="felt"><span>Utsjekk</span><input type="text" id="i-utsjekk" maxlength="80" placeholder="Innen kl. 11"></label>
+                        </div>
+                        <label class="felt"><span>Navn på wifi</span><input type="text" id="i-wifi-navn" maxlength="80" autocomplete="off"></label>
+                        <label class="felt">
+                            <span>Passord til wifi <small>(vises til alle som skanner skiltet)</small></span>
+                            <input type="text" id="i-wifi-passord" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        </label>
+                        <div id="i-punkter"></div>
+                        <button type="button" class="knapp lys liten" id="nytt-punkt">Legg til et punkt</button>
+                    </fieldset>
+
+                    <p class="varsel" id="lagret" role="status" hidden></p>
+                    <p class="under"><button type="submit" class="knapp bred" id="lagre">Lagre</button></p>
+                </form>
+            </section>
+
+            <section id="fane-lenke" hidden>
+                <div class="kort">
+                    <div class="qr" id="qr"></div>
+                    <p class="lenke" id="lenke"></p>
+                    <p class="under">
+                        <a class="knapp lys liten" id="apne" target="_blank" rel="noopener">Se gjestesiden</a>
+                        <button type="button" class="knapp lys liten" id="kopier">Kopier lenken</button>
+                    </p>
+                </div>
+                <p class="melding">Dette er lenken som står i QR-koden på skiltet. Adressen til denne eiersiden er hemmelig, og skal ikke deles.</p>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/eier.js?v=1"></script>
+</body>
+</html>
