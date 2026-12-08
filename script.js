@@ -4,7 +4,7 @@
 
     const VARIANTER = {
         hytte: {
-            type: 'Hyttebok', ord: 'HYTTEBOK', navn: 'Fjellro', navnLedetekst: 'Navn på skiltet (hyttenavnet)',
+            type: 'Hyttebok', motiv: 'rose', stilNavn: ['Norsk stil', 'Furu med karveskurd i kanten og seksbladrose i hjørnene.'], ord: 'HYTTEBOK', navn: 'Fjellro', navnLedetekst: 'Navn på skiltet (hyttenavnet)',
             merke: 'Digital hyttebok på et skilt i tre',
             h1: 'Hytteboka som gjestene faktisk skriver i',
             ingress: 'Heng skiltet på veggen. Gjestene skanner koden, skriver en hilsen og legger ved et bilde. Ingen app og ingen innlogging. Når året er omme, kan du få hele hytteåret trykt som bok.',
@@ -36,7 +36,7 @@
             ]
         },
         bat: {
-            type: 'Loggbok', ord: 'LOGGBOK', navn: 'Havblikk', navnLedetekst: 'Navn på skiltet (båtnavnet)',
+            type: 'Loggbok', motiv: 'maritim', stilNavn: ['Maritim', 'Teak med tauverk i kanten, kompassrose i hjørnene og anker under koden.'], ord: 'LOGGBOK', navn: 'Havblikk', navnLedetekst: 'Navn på skiltet (båtnavnet)',
             merke: 'Digital loggbok på et skilt i tre',
             h1: 'Loggboka som mannskapet fyller ut selv',
             ingress: 'Fest skiltet i kahytten. Alle om bord skanner koden og legger inn dagens tur, havnen og et bilde. Etter sesongen kan du få hele sommeren trykt som bok.',
@@ -68,7 +68,7 @@
             ]
         },
         utleie: {
-            type: 'Gjestemappe', ord: 'VELKOMMEN', navn: 'Bryggekanten 4', navnLedetekst: 'Navn på skiltet (stedet eller adressen)',
+            type: 'Gjestemappe', motiv: 'rose', stilNavn: ['Norsk stil', 'Furu med karveskurd i kanten og seksbladrose i hjørnene.'], ord: 'VELKOMMEN', navn: 'Bryggekanten 4', navnLedetekst: 'Navn på skiltet (stedet eller adressen)',
             merke: 'Digital gjestemappe på et skilt i tre',
             h1: 'Svar på det gjestene spør om, før de spør',
             ingress: 'Sett skiltet i gangen. Gjestene skanner koden og finner wifi, husregler, utsjekk og hvordan TV-en virker, på sitt eget språk. Du slipper meldingene sent på kvelden.',
@@ -144,34 +144,65 @@
         return '<path d="' + d + '" fill="#3b2416"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 1.6) + '" fill="none" stroke="#3b2416" stroke-width="1"/>';
     }
 
-    function skiltSVG(stil, ord, navn, adresse) {
-        let id = 'klipp' + (++teller), m = qrMatrise(adresse), s = '';
-        let beskrivelse = 'Treskilt i ' + (stil === 'norsk' ? 'norsk stil' : 'moderne stil') + ' med QR-kode og teksten ' + ord;
-        s += '<svg viewBox="0 0 300 300" role="img" aria-label="' + trygg(beskrivelse) + '">';
+    function stjerne(cx, cy, ytre, indre, vri) {
+        let p = '';
+        for (let k = 0; k < 8; k++) {
+            const a = vri + k * Math.PI / 4, r = k % 2 ? indre : ytre;
+            p += (cx + r * Math.sin(a)).toFixed(2) + ',' + (cy - r * Math.cos(a)).toFixed(2) + ' ';
+        }
+        return '<polygon points="' + p.trim() + '" fill="#3b2416"/>';
+    }
+
+    function kompass(cx, cy) {
+        return stjerne(cx, cy, 5.2, 1.6, Math.PI / 4) + stjerne(cx, cy, 8.6, 2, 0) +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="9.7" fill="none" stroke="#3b2416" stroke-width="1"/>';
+    }
+
+    function skiltSVG(stil, v, navn, adresse, variant) {
+        const id = 'klipp' + (++teller), m = qrMatrise(adresse), maritim = v.motiv === 'maritim';
+        const stilNavn = stil === 'norsk' ? v.stilNavn[0] : 'Moderne';
+        let s = '<svg viewBox="0 0 300 300" role="img" aria-label="' + trygg('Treskilt, ' + stilNavn + ', med QR-kode og teksten ' + v.ord) + '">';
         if (stil === 'norsk') {
             s += '<defs><clipPath id="' + id + '"><rect width="300" height="300" rx="9"/></clipPath></defs>';
-            s += '<g clip-path="url(#' + id + ')"><rect width="300" height="300" fill="#d6ab6e"/><rect width="300" height="300" filter="url(#aarer-furu)"/>';
-            s += '<ellipse cx="243" cy="214" rx="13" ry="7.5" fill="none" stroke="#8a5a2b" stroke-width="1.4" opacity=".4"/><ellipse cx="243" cy="214" rx="7" ry="3.8" fill="#7a4b22" opacity=".55"/>';
-            s += '<ellipse cx="58" cy="92" rx="5" ry="2.6" fill="#7a4b22" opacity=".4"/></g>';
-            s += '<g fill="none" stroke="#3b2416"><rect x="10" y="10" width="280" height="280" rx="3" stroke-width="2.2"/><rect x="32" y="32" width="236" height="236" stroke-width="1.4"/></g>';
-            let t = '';
-            for (let i = 0; i < 20; i++) {
-                let p = 40 + i * 11;
-                t += 'M' + p + ' 13.5h11l-5.5 15zM' + p + ' 286.5h11l-5.5 -15zM13.5 ' + p + 'v11l15 -5.5zM286.5 ' + p + 'v11l-15 -5.5z';
+            s += '<g clip-path="url(#' + id + ')"><rect width="300" height="300" fill="' + (maritim ? '#c58d55' : '#d6ab6e') + '"/><rect width="300" height="300" filter="url(#aarer-furu)"/>';
+            if (!maritim) {
+                s += '<ellipse cx="243" cy="214" rx="13" ry="7.5" fill="none" stroke="#8a5a2b" stroke-width="1.4" opacity=".4"/><ellipse cx="243" cy="214" rx="7" ry="3.8" fill="#7a4b22" opacity=".55"/>';
+                s += '<ellipse cx="58" cy="92" rx="5" ry="2.6" fill="#7a4b22" opacity=".4"/>';
             }
-            s += '<path d="' + t + '" fill="#3b2416" opacity=".88"/>';
-            s += rose(21, 21, 7.4) + rose(279, 21, 7.4) + rose(21, 279, 7.4) + rose(279, 279, 7.4);
+            s += '</g>';
+            s += '<g fill="none" stroke="#3b2416"><rect x="10" y="10" width="280" height="280" rx="3" stroke-width="2.2"/><rect x="32" y="32" width="236" height="236" stroke-width="1.4"/></g>';
+            if (maritim) {
+                let tau = '';
+                for (let i = 0; i < 28; i++) {
+                    const p = 37 + i * 8;
+                    tau += 'M' + p + ' 27l6-12M' + p + ' 285l6-12M15 ' + (p + 6) + 'l12-6M273 ' + (p + 6) + 'l12-6';
+                }
+                s += '<path d="' + tau + '" stroke="#3b2416" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".88"/>';
+                s += kompass(21, 21) + kompass(279, 21) + kompass(21, 279) + kompass(279, 279);
+            } else {
+                let t = '';
+                for (let i = 0; i < 20; i++) {
+                    const p = 40 + i * 11;
+                    t += 'M' + p + ' 13.5h11l-5.5 15zM' + p + ' 286.5h11l-5.5 -15zM13.5 ' + p + 'v11l15 -5.5zM286.5 ' + p + 'v11l-15 -5.5z';
+                }
+                s += '<path d="' + t + '" fill="#3b2416" opacity=".88"/>';
+                s += rose(21, 21, 7.4) + rose(279, 21, 7.4) + rose(21, 279, 7.4) + rose(279, 279, 7.4);
+            }
             s += '<path d="' + qrSti(m, 81, 46, 138) + '" fill="#3b2416" shape-rendering="crispEdges"/>';
-            s += '<path d="M104 200h36M160 200h36M150 195l5 5-5 5-5-5z" stroke="#3b2416" stroke-width="1.2" fill="#3b2416"/>';
-            s += '<text x="151.5" y="232" text-anchor="middle" font-family="\'Young Serif\',Georgia,serif" font-size="24" letter-spacing="3" fill="#3b2416">' + trygg(ord) + '</text>';
+            if (maritim) {
+                s += '<g fill="none" stroke="#3b2416" stroke-width="1.4" stroke-linecap="round"><path d="M100 200h36M164 200h36"/><circle cx="150" cy="192.5" r="2.2"/><path d="M150 194.7v13.3M145.5 198h9M142.5 203.5q7.5 9 15 0"/></g>';
+            } else {
+                s += '<path d="M104 200h36M160 200h36M150 195l5 5-5 5-5-5z" stroke="#3b2416" stroke-width="1.2" fill="#3b2416"/>';
+            }
+            s += '<text x="151.5" y="232" text-anchor="middle" font-family="\'Young Serif\',Georgia,serif" font-size="24" letter-spacing="3" fill="#3b2416">' + trygg(v.ord) + '</text>';
             if (navn) s += '<text x="150" y="254" text-anchor="middle" font-family="\'Young Serif\',Georgia,serif" font-size="12.5" letter-spacing="1" fill="#3b2416" opacity=".85">· ' + trygg(navn) + ' ·</text>';
         } else {
             s += '<defs><clipPath id="' + id + '"><rect width="300" height="300" rx="36"/></clipPath></defs>';
             s += '<g clip-path="url(#' + id + ')"><rect width="300" height="300" fill="#ead9ba"/><rect width="300" height="300" filter="url(#aarer-bjork)"/></g>';
             s += '<rect x="14" y="14" width="272" height="272" rx="24" fill="none" stroke="#3b2416" stroke-width="1"/>';
-            s += '<circle cx="150" cy="31" r="4.6" fill="#15120f"/>';
+            s += '<circle cx="150" cy="31" r="4.6" fill="' + (variant === 'utleie' ? '#b3aca2' : '#15120f') + '"/>';
             s += '<path d="' + qrSti(m, 81, 56, 138) + '" fill="#3b2416" shape-rendering="crispEdges"/>';
-            s += '<text x="153.5" y="234" text-anchor="middle" font-family="\'Instrument Sans\',Arial,sans-serif" font-weight="600" font-size="14" letter-spacing="7" fill="#3b2416">' + trygg(ord) + '</text>';
+            s += '<text x="153.5" y="234" text-anchor="middle" font-family="\'Instrument Sans\',Arial,sans-serif" font-weight="600" font-size="14" letter-spacing="7" fill="#3b2416">' + trygg(v.ord) + '</text>';
             if (navn) s += '<text x="151.7" y="256" text-anchor="middle" font-family="\'Instrument Sans\',Arial,sans-serif" font-weight="500" font-size="9.5" letter-spacing="3.4" fill="#3b2416" opacity=".75">' + trygg(navn.toUpperCase()) + '</text>';
         }
         return s + '</svg>';
@@ -183,7 +214,7 @@
         let adresse = 'https://jantommy.dev/#' + tilstand.variant;
         document.querySelectorAll('[data-skilt]').forEach(function (n) {
             let stil = n.dataset.skilt === 'valgt' ? tilstand.stil : n.dataset.skilt;
-            n.innerHTML = skiltSVG(stil, v.ord, navn, adresse);
+            n.innerHTML = skiltSVG(stil, v, navn, adresse, tilstand.variant);
         });
         el('m-sted').textContent = navn || v.navn;
     }
@@ -207,7 +238,7 @@
                 felt.value = '';
             });
         } else {
-            boks.innerHTML = '<div class="sprak"><span>NO</span><span>EN</span><span>DE</span><span>NL</span></div>' +
+            boks.innerHTML = '<div class="tider"><div><small>Innsjekk</small><b>fra 15:00</b></div><div><small>Utsjekk</small><b>før 11:00</b></div></div><div class="sprak"><span>NO</span><span>EN</span><span>DE</span><span>NL</span></div>' +
                 v.punkter.map(function (p, i) {
                     return '<div class="punkt' + (i === 1 ? ' apen' : '') + '"><button type="button" aria-expanded="' + (i === 1) + '">' + trygg(p[0]) + '</button><div>' + p[1] + '</div></div>';
                 }).join('');
@@ -238,6 +269,9 @@
             ['b-dato', 'b-tekst1', 'b-hvem1', 'b-dato2', 'b-tekst2', 'b-hvem2', 'b-tekst3', 'b-hvem3'].forEach(function (id, i) { el(id).textContent = v.bok.sider[i]; });
         }
         el('l-skiltnavn').textContent = v.navnLedetekst;
+        el('st-norsk-h').textContent = v.stilNavn[0];
+        el('st-norsk-p').textContent = v.stilNavn[1];
+        el('f-stil-norsk-tekst').textContent = v.stilNavn[0];
         let navn = tilstand.navn[tilstand.variant];
         el('f-skiltnavn').value = navn === undefined ? v.navn : navn;
     }

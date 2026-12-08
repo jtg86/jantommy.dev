@@ -68,6 +68,7 @@
             </div>
         </div>
     </div>
+    <div class="vannlinje" aria-hidden="true"></div>
 </div>
 
 <main>
@@ -102,8 +103,8 @@
                 <div class="stil">
                     <div class="skilt" data-skilt="norsk"></div>
                     <div class="stil__tekst">
-                        <h3>Norsk stil</h3>
-                        <p>Furu med karveskurd i kanten og seksbladrose i hjørnene.</p>
+                        <h3 id="st-norsk-h">Norsk stil</h3>
+                        <p id="st-norsk-p">Furu med karveskurd i kanten og seksbladrose i hjørnene.</p>
                     </div>
                 </div>
                 <div class="stil">
@@ -204,7 +205,7 @@
             <fieldset class="felt">
                 <legend>Stil</legend>
                 <div class="velg">
-                    <label><input type="radio" name="stil" id="f-stil-norsk" value="norsk" checked><span>Norsk stil</span></label>
+                    <label><input type="radio" name="stil" id="f-stil-norsk" value="norsk" checked><span id="f-stil-norsk-tekst">Norsk stil</span></label>
                     <label><input type="radio" name="stil" id="f-stil-moderne" value="moderne"><span>Moderne</span></label>
                 </div>
             </fieldset>
