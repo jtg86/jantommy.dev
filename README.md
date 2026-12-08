@@ -22,8 +22,9 @@ One page with three front pages, chosen with the tabs or the URL hash:
 | `#utleie` | Short-term rental | Practical info, house rules, guides, languages |
 
 - All copy and prices per variant live in `VARIANTER` in `script.js`.
-- The signs are drawn as SVG in `skiltSVG()` in two styles (`norsk`, `moderne`).
-  The QR codes are real and point back to the page.
+- The signs are drawn as SVG by the shapes in `TEGN` in `script.js`. Each variant
+  has its own two: `norsk` and `moderne` (cabin), `kuoye` and `dekk` (boat),
+  `hus` and `staende` (rental). The QR codes are real and point back to the page.
 - The phone in the hero is a small demo: write a greeting (cabin, boat) or
   open the guest info (rental).
 

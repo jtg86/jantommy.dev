@@ -188,8 +188,8 @@ section { padding: 84px 0; }
 .steg p { color: var(--dempet); }
 
 .stiler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.stil { background: var(--vegg-kort); color: var(--vegg-tekst); padding: 44px 32px 30px; display: grid; gap: 26px; justify-items: center; border-radius: var(--radius-kort); }
-.stil .skilt { width: min(270px, 100%); }
+.stil { background: var(--vegg-kort); color: var(--vegg-tekst); padding: 44px 32px 30px; display: grid; grid-template-rows: 1fr auto; gap: 26px; justify-items: center; border-radius: var(--radius-kort); }
+.stil .skilt { width: min(270px, 100%); align-self: center; }
 .stil__tekst { text-align: center; display: grid; gap: 6px; }
 .stil__tekst h3 { font-size: 24px; }
 .stil__tekst p { color: var(--vegg-dempet); font-size: 15px; }
@@ -262,6 +262,9 @@ footer { border-top: 1px solid var(--linje); padding: 26px 0 40px; color: var(--
 /* Båt: hvit vannlinje og rød bunnstoff under skroget */
 .vannlinje { display: none; }
 :root[data-variant="bat"] .vannlinje { display: block; height: 26px; background: linear-gradient(180deg, #f3efe9 0 7px, #9f2f27 7px); }
+:root[data-variant="bat"] .oppheng::after { left: 34%; right: 34%; }
+:root[data-variant="bat"][data-stil="moderne"] .oppheng::before,
+:root[data-variant="bat"][data-stil="moderne"] .oppheng::after { display: none; }
 
 /* Utleie: kort, runde hjørner og ingen tau */
 .tider { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
