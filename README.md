@@ -31,11 +31,17 @@ One page with three front pages, chosen with the tabs or the URL hash:
 ## The pre-order form
 `SKJEMA_ADRESSE` at the top of `script.js` is empty, so the form only shows a
 test-mode message and sends nothing. Set it to an endpoint that accepts a JSON
-`POST` to start collecting pre-orders.
+`POST` to start collecting pre-orders, and add that host to `connect-src` in
+`_headers`.
 
 ## Deploy
-Cloudflare serves the `main` branch. The only external dependencies are Google
+Cloudflare Pages serves the `main` branch, and every other branch gets a preview
+at `<branch>.jantommydev.pages.dev`. The only external dependencies are Google
 Fonts and `qrcode-generator` from cdnjs.
+
+Browsers cache `styles.css` and `script.js` for hours. Raise the `?v=` number on
+both in `index.html` when either file changes, or returning visitors get the new
+page with the old styles.
 
 ## History
 The previous site, UPTIME (an arcade CV), is in the git history before this page.
