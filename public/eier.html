@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
-    <link rel="stylesheet" href="/bok.css?v=5">
+    <link rel="stylesheet" href="/bok.css?v=6">
 </head>
 <body>
     <header class="topp">
@@ -41,6 +41,7 @@
         <div id="innhold" hidden>
             <nav class="faner" aria-label="Deler av eiersiden">
                 <button type="button" data-fane="hilsener" id="fane-navn" aria-pressed="true">Hilsener</button>
+                <button type="button" data-fane="arbok" id="fane-arbok-knapp" aria-pressed="false" hidden>Årboka</button>
                 <button type="button" data-fane="innstillinger" aria-pressed="false">Innstillinger</button>
                 <button type="button" data-fane="lenke" aria-pressed="false">Gjestelenke</button>
             </nav>
@@ -49,6 +50,46 @@
                 <p class="varsel feil" id="liste-feil" role="alert" hidden></p>
                 <div id="hilsener"></div>
                 <p class="melding" id="tom" hidden></p>
+            </section>
+
+            <section id="fane-arbok" hidden>
+                <p class="melding" id="a-melding" role="status">Henter årboka ...</p>
+                <div id="a-innhold" hidden>
+                    <div class="kort">
+                        <h2 id="a-tittel">Årboka</h2>
+                        <p class="hjelp">Hilsenene fra året blir en innbundet bok på 20 x 20 cm. Velg hvordan den skal se ut og hva som skal med. Valgene lagres med en gang, og boka trykkes etter dem når du bestiller.</p>
+                        <label class="felt" id="a-ar-felt" hidden>
+                            <span>År</span>
+                            <select id="a-ar"></select>
+                        </label>
+                        <fieldset class="valg">
+                            <legend>Design</legend>
+                            <div class="designer" id="a-design"></div>
+                        </fieldset>
+                        <fieldset class="valg">
+                            <legend>Bilde på forsiden</legend>
+                            <div class="forsider" id="a-forside"></div>
+                        </fieldset>
+                        <label class="felt valg">
+                            <span>Forord <small>(valgfritt)</small></span>
+                            <textarea id="a-forord" maxlength="1500" placeholder="Noen ord om året, for eksempel til dem som har vært på besøk."></textarea>
+                            <small class="hjelp">Står på side 2. Uten forord blir side 2 en oversikt over året i tall.</small>
+                        </label>
+                    </div>
+
+                    <div class="kort">
+                        <h2>Hva skal med</h2>
+                        <p class="hjelp">Ta ut hilsener som ikke skal stå i boka, eller bare bildet. Ingenting blir slettet fra gjesteboka.</p>
+                        <ul class="utvalg" id="a-hilsener"></ul>
+                    </div>
+
+                    <h2 class="pa-bord">Slik blir boka</h2>
+                    <p class="pa-bord oppsummering" id="a-oppsummering"></p>
+                    <p class="varsel feil" id="a-feil" role="alert" hidden></p>
+                    <ul class="advarsler" id="a-advarsler" hidden></ul>
+                    <div class="bok" id="a-bok"></div>
+                    <p class="melding">Trykk på en side for å se den større. Bestilling er ikke åpnet ennå. Valgene dine er lagret og brukes når boka trykkes.</p>
+                </div>
             </section>
 
             <section id="fane-innstillinger" hidden>
@@ -100,7 +141,13 @@
         </div>
     </main>
 
+    <dialog class="stor" id="a-stor" aria-label="Siden i full størrelse">
+        <div id="a-stor-side"></div>
+        <p class="under"><button type="button" class="knapp lys liten" id="a-lukk">Lukk</button></p>
+    </dialog>
+    <p class="lagrer" id="a-status" role="status" hidden></p>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/eier.js?v=4"></script>
+    <script src="/eier.js?v=5"></script>
 </body>
 </html>

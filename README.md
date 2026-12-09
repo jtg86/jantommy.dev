@@ -83,6 +83,39 @@ How it fits together:
   `jantommy.dev` and `jantommydev.pages.dev`, so local development needs Cloudflare's
   test keys: `cp .dev.vars.example .dev.vars`.
 
+## The yearbook
+`public/arbok/arbok.js` turns a sign's greetings into one print-ready PDF for Gelato's
+hardcover photo book (20x20 cm): the cover spread, a blank endpaper, the inner
+pages and a blank endpaper. There are three designs: `klassisk`, `fotoalbum`
+and `gjestebok`. The same file runs in the browser and in Node:
+
+- On the owner page, the «Årboka» tab lets the owner pick the design, the
+  cover photo and a foreword, and leave out greetings or just their photos.
+  The choices are saved per sign and year in the `arbok` table
+  (`functions/api/eier/arbok/[ar].js`), and nothing is deleted. The preview
+  (`public/arbok/visning.js`) draws the engine's page plan as SVG with the same
+  fonts, so it matches the PDF. The owner cannot download the PDF.
+- `npm run arbok -- --kode <skiltkode>` makes the PDF for printing from the
+  owner's saved choices. Flags override them.
+
+`public/arbok/pdf.js` is pdf-lib and fontkit bundled into one file, so the
+browser can load it without a build step. Run `npm run arbok:pdf` to rebuild it
+after upgrading either package. The fonts in `public/arbok/fonter/` are the
+WOFF files from Fontsource, the same families the owner page uses. Raise the
+`?v=` number in `eier.js` (on `visning.js`) and in `visning.js` (on `arbok.js`)
+when either file changes.
+
+```bash
+npm run arbok -- --demo --design alle
+npm run arbok -- --kode <skiltkode> --design gjestebok
+```
+`--demo` uses the made-up greetings in `verktoy/arbok-demo.json` and the site
+photos, or your own photos with `--bilder <folder>`. `--kode` reads a sign from
+the local database and R2, or from the real ones with `--prod`. The PDFs land in `utskrift/` (not in git). The spine
+width is an estimate until you pass Gelato's template with `--mal <file>` or set
+`--rygg`. `--hjelpelinjer` draws trim, safe area and cover panels for checking.
+All options are listed at the top of `verktoy/arbok.mjs`. Supplier, prices and file rules: `docs/arbok-trykk.md`.
+
 ### Cloudflare resources
 The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU
 jurisdiction, so greetings and photos are stored in the EU. They were made with:
