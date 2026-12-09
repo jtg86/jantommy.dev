@@ -5,9 +5,10 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "kvist"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "089ae819-9e34-4d66-90c1-aff18daaea18"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "BILDER"
 bucket_name = "kvist-bilder"
+jurisdiction = "eu"

@@ -75,15 +75,16 @@ How it fits together:
 - Turnstile is off until `TURNSTILE_NOKKEL` (site key) and
   `TURNSTILE_HEMMELIGHET` (secret) are set on the Pages project.
 
-### First rollout
-`wrangler.toml` has a placeholder `database_id`, so this must be done once
-before the branch can deploy:
+### Cloudflare resources
+The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU
+jurisdiction, so greetings and photos are stored in the EU. They were made with:
 
-1. Turn on R2 in the Cloudflare dashboard, then `npx wrangler login`.
-2. `npx wrangler d1 create kvist --location weur` and put the id it prints in
-   `wrangler.toml`.
-3. `npx wrangler r2 bucket create kvist-bilder --location weur`
-4. `npm run db:prod`
+```bash
+npx wrangler d1 create kvist --jurisdiction eu
+npx wrangler r2 bucket create kvist-bilder --jurisdiction eu
+```
+After a new file in `migrations/`, run `npm run db:lokal` and `npm run db:prod`.
+Previews and production share the same database and bucket.
 
 ## Deploy
 Cloudflare Pages serves the `main` branch, and every other branch gets a preview
