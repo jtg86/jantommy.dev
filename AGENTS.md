@@ -9,6 +9,7 @@ Write Norwegian copy with a plain `e`, never `é` or `ë`.
 Browsers keep `styles.css` and `script.js` for hours, so raise the `?v=` number on both in `index.html` whenever either file changes. The same goes for `bok.css`, `gjest.js` and `eier.js` in `gjest.html` and `eier.html`, for `visning.js` in `eier.js`, and for `arbok.js` in `visning.js`.
 User text (names, greetings, rental info) is only ever put in the page with `textContent`, never `innerHTML`. Greetings and their photos are private to the owner: no guest route may return them. Every owner route must go through `finnEier()` and scope its query to that sign's id.
 `public/_headers` sets the security headers, including the Content-Security-Policy; a new external host (script, font, form endpoint) must be added there or the browser blocks it.
+The page fonts are served from `public/fonter/` (WOFF2 from Fontsource, Latin and Latin Extended, `@font-face` at the top of `styles.css` and `bok.css`), so visitors' IP addresses don't go to Google; don't load fonts from an external host. `public/arbok/fonter/` is a separate set for the yearbook.
 
 ## Build / lint / test commands
 - **Run locally**: `npm install`, `npm run db:lokal`, then `npm run dev` (http://localhost:8788, local D1 and R2).
