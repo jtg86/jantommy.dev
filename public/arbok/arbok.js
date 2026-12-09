@@ -177,12 +177,12 @@ export function planleggBok({ skilt, hilsener, valg = {}, fonter }) {
     const utvalg = hilsener
         .filter((h) => !utelatt.has(h.id))
         .map((h) => (utenBilde.has(h.id) ? { ...h, bilde: null } : h))
-        .sort((a, b) => tilDato(a.opprettet) - tilDato(b.opprettet) || a.id - b.id);
+        .sort((a, b) => fraDato(a).localeCompare(fraDato(b)) || String(a.opprettet).localeCompare(String(b.opprettet)) || a.id - b.id);
 
     const info = {
         tittel: (valg.tittel || type.tittel).trim(),
         navn: String(valg.navn ?? skilt.navn ?? '').trim(),
-        ar: valg.ar || (utvalg.length ? arstall(utvalg[0].opprettet) : new Date().getFullYear()),
+        ar: valg.ar || (utvalg.length ? Number(fraDato(utvalg[0]).slice(0, 4)) : new Date().getFullYear()),
         undertittel: type.undertittel
     };
 
@@ -331,22 +331,27 @@ function tekst(ctx, innhold, s, x, y, maks, justering = 'venstre', hvem = '') {
 }
 
 // ---------- Datoer ----------
+// Datoene er når gjesten var der, som YYYY-MM-DD. Teksten lages her og ikke med Intl, så
+// forhåndsvisningen i nettleseren og trykkfilen fra Node blir like.
 
-function tilDato(opprettet) {
-    const s = String(opprettet);
-    return new Date(/T/.test(s) ? s : s.replace(' ', 'T') + 'Z');
+const MANEDER = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const osloDag = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Oslo' });
+
+function fraDato(h) {
+    if (h.datoFra) return h.datoFra;
+    const s = String(h.opprettet);
+    return osloDag.format(new Date(/T/.test(s) ? s : s.replace(' ', 'T') + 'Z'));
 }
 
-function datoTekst(opprettet) {
-    return tilDato(opprettet).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', timeZone: 'Europe/Oslo' });
-}
+const dagOgManed = (iso) => Number(iso.slice(8, 10)) + '. ' + MANEDER[Number(iso.slice(5, 7)) - 1];
 
-function maanedTekst(opprettet) {
-    return tilDato(opprettet).toLocaleDateString('nb-NO', { month: 'long', timeZone: 'Europe/Oslo' });
-}
-
-function arstall(opprettet) {
-    return Number(tilDato(opprettet).toLocaleDateString('nb-NO', { year: 'numeric', timeZone: 'Europe/Oslo' }));
+function datoTekst(h) {
+    const fra = fraDato(h);
+    const til = h.datoTil && h.datoTil > fra ? h.datoTil : null;
+    if (!til) return dagOgManed(fra);
+    if (fra.slice(0, 4) !== til.slice(0, 4)) return dagOgManed(fra) + ' ' + fra.slice(0, 4) + ' – ' + dagOgManed(til) + ' ' + til.slice(0, 4);
+    if (fra.slice(5, 7) !== til.slice(5, 7)) return dagOgManed(fra) + ' – ' + dagOgManed(til);
+    return Number(fra.slice(8, 10)) + '.–' + dagOgManed(til);
 }
 
 // ---------- Sider ----------
@@ -442,15 +447,15 @@ function tallside(ctx, info, hilsener) {
     const bilder = hilsener.filter((h) => h.bilde).length;
     const maaneder = new Map();
     for (const h of hilsener) {
-        const m = maanedTekst(h.opprettet);
+        const m = MANEDER[Number(fraDato(h).slice(5, 7)) - 1];
         maaneder.set(m, (maaneder.get(m) || 0) + 1);
     }
     const travlest = [...maaneder.entries()].sort((a, c) => c[1] - a[1])[0][0];
     const rader = [
         [String(hilsener.length), hilsener.length === 1 ? 'hilsen' : 'hilsener'],
         [String(bilder), bilder === 1 ? 'bilde' : 'bilder'],
-        [datoTekst(hilsener[0].opprettet), 'første hilsen'],
-        [datoTekst(hilsener[hilsener.length - 1].opprettet), 'siste hilsen']
+        [dagOgManed(fraDato(hilsener[0])), 'første hilsen'],
+        [dagOgManed(fraDato(hilsener[hilsener.length - 1])), 'siste hilsen']
     ];
     if (hilsener.length > 2) rader.push([travlest[0].toLocaleUpperCase('nb-NO') + travlest.slice(1), 'flest hilsener']);
 
@@ -526,7 +531,7 @@ function storrelser(def, krymp) {
 function hilsenTekst(ctx, h, x, y, maks, storrelse) {
     const d = ctx.design;
     const L = d.rutenett;
-    const dato = datoTekst(h.opprettet);
+    const dato = datoTekst(h);
     const deler = [
         [h.tur || dato, stil(ctx, d.overskrift), L ? 0 : 2.5],
         [h.tekst, stil(ctx, d.tekst, storrelse), L ? 0 : 3.5],

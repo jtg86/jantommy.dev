@@ -1,3 +1,6 @@
 # Cloudflares offentlige testnøkler for Turnstile: kontrollen består alltid.
 TURNSTILE_NOKKEL=1x00000000000000000000AA
 TURNSTILE_HEMMELIGHET=1x0000000000000000000000000000000AA
+
+# Valgfritt: adresse som får et kort varsel når en årbok er betalt, for eksempel et ntfy-emne.
+# VARSEL_URL=https://ntfy.sh/<vanskelig-a-gjette-navn>

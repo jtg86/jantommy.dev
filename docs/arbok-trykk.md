@@ -106,10 +106,22 @@ Kjente hull:
 
 Fanen «Årboka» viser boka slik den blir, med omslag og alle oppslag. Eieren velger design, forsidebilde og forord, og kan ta ut hilsener eller bare bildet. Valgene lagres med en gang i tabellen `arbok`, en rad per skilt og år, og ingenting slettes fra gjesteboka. Forhåndsvisningen bruker den samme motoren og de samme skriftene som PDF-en. Eieren kan ikke laste ned PDF-en.
 
+## Bestilling
+
+Under forhåndsvisningen bestiller eieren boka: antall, adresse og et kryss for å godkjenne boka for trykk. Bestillingen fryser valgene og hvilke hilsener som er med, så senere endringer ikke påvirker boka som er bestilt. Prisen regnes ut på serveren.
+
+Betaling er ikke koblet på ennå. Inntil videre kan bare skilt med `testbestilling` bestille, og de betaler med en testknapp som ikke trekker penger. Flyten for meg:
+
+1. `npm run bestilling -- --testskilt <kode>` slår på testbestilling for et skilt.
+2. Eieren bestiller og testbetaler på eiersiden. Er `VARSEL_URL` satt, får jeg et varsel uten personopplysninger.
+3. `npm run bestilling` viser bestillingene, og `--lag <nr>` lager `utskrift/bestilling-<nr>/` med trykkfilen, `bestilling.txt` og `gelato.json`.
+4. Jeg lager bestillingen hos Gelato for hånd fra `bestilling.txt`, og setter status med `--status <nr> --til sendt_til_trykk` og senere `sendt`.
+
 Neste steg:
 
-- Bestilling og betaling på eiersiden, med «godkjenn før trykk».
-- Bestilling via Gelatos API med kladdeordre (`orderType: "draft"`) til jeg stoler på flyten.
+- Ekte betaling (Vipps eller kort) i stedet for testknappen.
+- Avklare om frakt skal være med i prisen (`PRIS_ARBOK.frakt` er 0 nå).
+- Sende `gelato.json` til Gelatos API som kladdeordre (`orderType: "draft"`), når PDF-en ligger på en adresse Gelato kan hente den fra.
 
 ## Prøveboka: hva den skal svare på
 

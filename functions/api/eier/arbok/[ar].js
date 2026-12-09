@@ -1,22 +1,7 @@
-import { GRENSER, feil, finnEier, json, rens } from '../../../../src/felles.js';
+import { GRENSER, HILSEN_AR, feil, finnEier, json, lesAr, lesObjekt, rens } from '../../../../src/felles.js';
 
 const DESIGN = ['klassisk', 'fotoalbum', 'gjestebok'];
 const MAKS_ID = 1000;
-
-function lesAr(tekst) {
-    if (!/^\d{4}$/.test(tekst || '')) return null;
-    const ar = Number(tekst);
-    return ar >= 2024 && ar <= new Date().getUTCFullYear() + 1 ? ar : null;
-}
-
-function lesValg(tekst) {
-    try {
-        const valg = JSON.parse(tekst);
-        return valg && typeof valg === 'object' ? valg : {};
-    } catch {
-        return {};
-    }
-}
 
 const idListe = (liste) => [...new Set((Array.isArray(liste) ? liste : [])
     .filter((id) => Number.isInteger(id) && id > 0))].slice(0, MAKS_ID);
@@ -78,7 +63,7 @@ export async function onRequestGet({ request, env, params }) {
 
     const rad = await env.DB.prepare('SELECT valg FROM arbok WHERE skilt_id = ? AND ar = ?').bind(skilt.id, ar).first();
     const medBilde = await env.DB.prepare(
-        "SELECT id, bilde FROM hilsen WHERE skilt_id = ? AND bilde IS NOT NULL AND strftime('%Y', opprettet, '+1 hour') = ?"
+        'SELECT id, bilde FROM hilsen WHERE skilt_id = ? AND bilde IS NOT NULL AND ' + HILSEN_AR + ' = ?'
     ).bind(skilt.id, String(ar)).all();
     const bilder = {};
     await Promise.all(medBilde.results.map(async (h) => {
@@ -86,7 +71,7 @@ export async function onRequestGet({ request, env, params }) {
         if (mal) bilder[h.id] = mal;
     }));
 
-    return json({ ar, valg: rad ? lesValg(rad.valg) : null, bilder });
+    return json({ ar, valg: rad ? lesObjekt(rad.valg) : null, bilder });
 }
 
 export async function onRequestPut({ request, env, params }) {

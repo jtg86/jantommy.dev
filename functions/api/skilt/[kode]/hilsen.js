@@ -1,4 +1,4 @@
-import { GRENSER, feil, finnSkilt, json, rens, sha256, tilfeldigHex } from '../../../../src/felles.js';
+import { GRENSER, feil, finnSkilt, json, osloDato, rens, sha256, tilfeldigHex } from '../../../../src/felles.js';
 
 async function menneske(env, svar, ip) {
     if (!env.TURNSTILE_HEMMELIGHET) return true;
@@ -9,6 +9,24 @@ async function menneske(env, svar, ip) {
     kropp.append('remoteip', ip);
     const resultat = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: kropp });
     return resultat.ok && (await resultat.json()).success === true;
+}
+
+const gyldigDato = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(s + 'T12:00:00Z').toISOString().slice(0, 10) === s;
+
+// Gjesten kan velge når de var der, en dag eller fra og til, inntil ett år tilbake.
+// Uten dato blir hilsenen datert dagen den skrives, i norsk tid.
+function lesDatoer(skjema) {
+    let fra = rens(skjema.get('fra'));
+    let til = rens(skjema.get('til'));
+    if (!fra && til) [fra, til] = [til, ''];
+    if (!fra) return { fra: osloDato(), til: null };
+    if (!gyldigDato(fra) || (til && !gyldigDato(til))) throw new Error('Sjekk datoen.');
+    const imorgen = osloDato(new Date(Date.now() + 86400000));
+    const ettArSiden = osloDato(new Date(Date.now() - 366 * 86400000));
+    if (fra > imorgen || (til && til > imorgen)) throw new Error('Datoen kan ikke være frem i tid.');
+    if (fra < ettArSiden) throw new Error('Datoen kan være inntil ett år tilbake.');
+    if (til && til < fra) throw new Error('Til-datoen må være samme dag som fra-datoen eller senere.');
+    return { fra, til: til && til !== fra ? til : null };
 }
 
 async function antall(env, sql, ...verdier) {
@@ -40,6 +58,12 @@ export async function onRequestPost({ request, env, params }) {
     if (!navn || navn.length > GRENSER.navn) return feil(400, 'Skriv et navn på inntil ' + GRENSER.navn + ' tegn.');
     if (!tekst || tekst.length > GRENSER.tekst) return feil(400, 'Skriv en hilsen på inntil ' + GRENSER.tekst + ' tegn.');
     if (tur.length > GRENSER.tur) return feil(400, 'Feltet for tur kan ha inntil ' + GRENSER.tur + ' tegn.');
+    let datoer;
+    try {
+        datoer = lesDatoer(skjema);
+    } catch (e) {
+        return feil(400, e.message);
+    }
 
     const ip = request.headers.get('CF-Connecting-IP') || 'ukjent';
     if (!(await menneske(env, skjema.get('cf-turnstile-response'), ip))) {
@@ -70,8 +94,8 @@ export async function onRequestPost({ request, env, params }) {
 
     try {
         await env.DB.prepare(
-            "INSERT INTO hilsen (skilt_id, navn, tekst, tur, bilde, status, avsender) VALUES (?, ?, ?, ?, ?, 'synlig', ?)"
-        ).bind(skilt.id, navn, tekst, tur || null, bilde, avsender).run();
+            "INSERT INTO hilsen (skilt_id, navn, tekst, tur, bilde, status, avsender, dato_fra, dato_til) VALUES (?, ?, ?, ?, ?, 'synlig', ?, ?, ?)"
+        ).bind(skilt.id, navn, tekst, tur || null, bilde, avsender, datoer.fra, datoer.til).run();
     } catch (e) {
         if (bilde) await env.BILDER.delete(bilde);
         throw e;

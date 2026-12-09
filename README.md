@@ -68,7 +68,12 @@ How it fits together:
   two pages; `public/bok.css` themes them per sign type.
 - `functions/` is the API (file path = route), sharing `src/felles.js`.
   `functions/s/[kode].js` serves `gjest.html` for every sign code.
-- `migrations/` holds the D1 schema: `skilt` (one row per sign) and `hilsen`.
+- `migrations/` holds the D1 schema: `skilt` (one row per sign), `hilsen`,
+  `arbok` (the owner's yearbook choices) and `bestilling` (yearbook orders).
+- Guests can say when they were there: one day, or from and to, up to a year
+  back. Without a date the greeting is dated the day it is written (Norwegian
+  time). The date is `dato_fra`/`dato_til` in `hilsen`, and `dato_fra` decides
+  which yearbook a greeting belongs to (`HILSEN_AR` in `src/felles.js`).
 - Photos are shrunk to 1600 px JPEG in the browser before upload, which also
   strips location data. The server only accepts JPEG up to 1.5 MB.
 - Limits live in `GRENSER` in `src/felles.js`: 5 greetings per sender per hour,
@@ -115,6 +120,28 @@ the local database and R2, or from the real ones with `--prod`. The PDFs land in
 width is an estimate until you pass Gelato's template with `--mal <file>` or set
 `--rygg`. `--hjelpelinjer` draws trim, safe area and cover panels for checking.
 All options are listed at the top of `verktoy/arbok.mjs`. Supplier, prices and file rules: `docs/arbok-trykk.md`.
+
+### Orders
+Below the preview, the owner orders the book: number of copies, delivery
+address and a box to approve the book for print. The order freezes the book as
+it is (the owner's choices and which greetings are in it) in the `bestilling`
+table, and the price is worked out on the server (`PRIS_ARBOK` in
+`src/felles.js`). Real payment is not connected yet. Until it is, only signs
+with `testbestilling` turned on can order, and they pay with a test button that
+moves no money (`functions/api/eier/bestilling/`).
+
+```bash
+npm run bestilling -- --testskilt <skiltkode>         # let a sign order with test payment (--av to stop)
+npm run bestilling                                    # list orders
+npm run bestilling -- --lag <nr>                      # print file and order for Gelato
+npm run bestilling -- --status <nr> --til sendt_til_trykk
+```
+`--lag` writes `utskrift/bestilling-<nr>/` with the PDF, `bestilling.txt` (what
+to order and where to send it, for Gelato's dashboard) and `gelato.json` (the
+same order for Gelato's API, as a draft). The folder holds the customer's
+address, so it is not in git. Add `--prod` for the real database. If the Pages
+variable `VARSEL_URL` is set (for example an ntfy topic with a hard-to-guess
+name), you get a short message without personal data when an order is paid.
 
 ### Cloudflare resources
 The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU

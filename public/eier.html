@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
-    <link rel="stylesheet" href="/bok.css?v=6">
+    <link rel="stylesheet" href="/bok.css?v=7">
 </head>
 <body>
     <header class="topp">
@@ -88,7 +88,53 @@
                     <p class="varsel feil" id="a-feil" role="alert" hidden></p>
                     <ul class="advarsler" id="a-advarsler" hidden></ul>
                     <div class="bok" id="a-bok"></div>
-                    <p class="melding">Trykk på en side for å se den større. Bestilling er ikke åpnet ennå. Valgene dine er lagret og brukes når boka trykkes.</p>
+                    <p class="melding">Trykk på en side for å se den større.</p>
+
+                    <div class="kort" id="b-kort">
+                        <h2>Bestill boka</h2>
+                        <p class="varsel" id="b-takk" role="status" hidden></p>
+                        <ul class="bestillinger" id="b-liste" hidden></ul>
+                        <p class="under" id="b-mer-rad" hidden><button type="button" class="knapp lys liten" id="b-mer">Bestill en til</button></p>
+                        <p class="hjelp" id="b-lukket">Bestilling er ikke åpnet ennå. Valgene dine er lagret og brukes når boka trykkes.</p>
+
+                        <form id="b-skjema" novalidate hidden>
+                            <p class="hjelp">Boka trykkes slik du ser den over. Hilsener som kommer etter at du har bestilt, blir ikke med.</p>
+                            <label class="felt">
+                                <span>Antall bøker</span>
+                                <select id="b-antall"></select>
+                            </label>
+                            <fieldset>
+                                <legend>Hvor skal boka sendes?</legend>
+                                <div class="rad">
+                                    <label class="felt"><span>Fornavn</span><input type="text" id="b-fornavn" maxlength="60" autocomplete="given-name" required></label>
+                                    <label class="felt"><span>Etternavn</span><input type="text" id="b-etternavn" maxlength="60" autocomplete="family-name" required></label>
+                                </div>
+                                <label class="felt"><span>Adresse</span><input type="text" id="b-adresse1" maxlength="80" autocomplete="address-line1" required></label>
+                                <label class="felt"><span>Adresselinje 2 <small>(valgfritt)</small></span><input type="text" id="b-adresse2" maxlength="80" autocomplete="address-line2"></label>
+                                <div class="rad">
+                                    <label class="felt postnr"><span>Postnummer</span><input type="text" id="b-postnummer" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="postal-code" required></label>
+                                    <label class="felt"><span>Poststed</span><input type="text" id="b-poststed" maxlength="40" autocomplete="address-level2" required></label>
+                                </div>
+                                <label class="felt"><span>E-post</span><input type="email" id="b-epost" maxlength="120" autocomplete="email" required></label>
+                                <label class="felt"><span>Mobil</span><input type="tel" id="b-telefon" maxlength="20" autocomplete="tel" required></label>
+                            </fieldset>
+                            <p class="sum" id="b-sum"></p>
+                            <label class="kryss">
+                                <input type="checkbox" id="b-godkjent" required>
+                                <span>Jeg har sett gjennom boka og godkjenner den for trykk</span>
+                            </label>
+                            <p class="varsel feil" id="b-feil" role="alert" hidden></p>
+                            <button type="submit" class="knapp bred" id="b-videre">Gå til betaling</button>
+                        </form>
+
+                        <div id="b-betaling" hidden>
+                            <p class="varsel">Betaling er ikke koblet på ennå. Dette er en testbetaling, og ingen penger trekkes.</p>
+                            <p class="sum" id="b-betaling-tekst"></p>
+                            <p class="varsel feil" id="b-betaling-feil" role="alert" hidden></p>
+                            <button type="button" class="knapp bred" id="b-betal">Betal</button>
+                            <p class="under"><button type="button" class="knapp lys liten" id="b-avbryt">Avbryt bestillingen</button></p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -148,6 +194,6 @@
     <p class="lagrer" id="a-status" role="status" hidden></p>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/eier.js?v=5"></script>
+    <script src="/eier.js?v=6"></script>
 </body>
 </html>

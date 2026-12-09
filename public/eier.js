@@ -4,6 +4,11 @@
     const $ = (id) => document.getElementById(id);
     const nokkel = location.hash.slice(1);
     const dato = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+    // Når gjesten var der: en dag, eller fra og til.
+    const dag = (iso) => new Date(iso + 'T12:00:00Z');
+    const opphold = (h, format) => (h.datoTil && h.datoTil > h.datoFra
+        ? format.formatRange(dag(h.datoFra), dag(h.datoTil))
+        : format.format(dag(h.datoFra)));
     const LESER = ' Denne siden er bare din. Gjestene ser ikke hva andre har skrevet, så det er bare du som leser boka.';
     const TYPER = {
         hytte: { tittel: 'Hytteboka', navn: 'Navn på hytta', eksempel: 'Fjellro', tom: 'Hytteboka er tom ennå. Hilsenene dukker opp her når gjestene skanner skiltet og skriver.', tekst: 'Gjestene skanner skiltet og skriver i hytteboka.' + LESER },
@@ -105,7 +110,7 @@
 
     function hilsenKort(h, nummer) {
         const ark = el('article', 'ark hilsen');
-        ark.append(el('p', 'ark__dato', dato.format(new Date(h.opprettet))));
+        ark.append(el('p', 'ark__dato', opphold(h, dato)));
         if (h.tur) ark.append(el('h3', null, h.tur));
         if (h.bilde) {
             const foto = el('figure', 'foto');
@@ -144,7 +149,7 @@
         ventende: null, lagreTid: null, lagring: Promise.resolve(), tegneTid: null, statusTid: null
     };
 
-    const arAv = (h) => Number(arFormat.format(new Date(h.opprettet)));
+    const arAv = (h) => Number(h.datoFra.slice(0, 4));
     const pris = (sider) => PRIS.grunn + Math.max(0, Math.ceil((sider - PRIS.sider) / 10)) * PRIS.tillegg;
     const flertall = (n, en, flere) => n + ' ' + (n === 1 ? en : flere);
 
@@ -190,10 +195,9 @@
         return hilsener
             .filter((h) => arAv(h) === arbok.ar)
             .map((h) => ({
-                id: h.id, navn: h.navn, tekst: h.tekst, tur: h.tur, opprettet: h.opprettet,
+                id: h.id, navn: h.navn, tekst: h.tekst, tur: h.tur, opprettet: h.opprettet, datoFra: h.datoFra, datoTil: h.datoTil,
                 bilde: h.bilde ? malFor(h.id) : null, kilde: h.bilde
-            }))
-            .sort((a, b) => new Date(a.opprettet) - new Date(b.opprettet) || a.id - b.id);
+            }));
     }
 
     function planleggArbok(valg) {
@@ -324,7 +328,7 @@
             const tekst = el('div', 'valgrad__tekst');
             const hele = (h.tur ? h.tur + ': ' : '') + h.tekst;
             tekst.append(
-                el('p', 'valgrad__hvem', h.navn + ' · ' + kortDato.format(new Date(h.opprettet))),
+                el('p', 'valgrad__hvem', h.navn + ' · ' + opphold(h, kortDato)),
                 el('p', 'valgrad__utdrag', hele.length > 110 ? hele.slice(0, 108).trimEnd() + ' ...' : hele)
             );
             const knapper = el('div', 'valgrad__valg');
@@ -373,12 +377,16 @@
         } catch (e) {
             $('a-feil').textContent = e.message;
             $('a-feil').hidden = false;
+            arbok.sider = null;
+            tegnSum();
             $('a-oppsummering').textContent = '';
             $('a-advarsler').hidden = true;
             $('a-bok').replaceChildren();
             return;
         }
         const { plan, omslag, omslagsplan } = resultat;
+        arbok.sider = plan.innsider;
+        tegnSum();
         $('a-oppsummering').textContent = [
             plan.innsider + ' sider', flertall(plan.hilsener, 'hilsen', 'hilsener'), flertall(plan.bilder, 'bilde', 'bilder'),
             pris(plan.innsider) + ' kr'
@@ -435,7 +443,10 @@
         arbok.mal = data.bilder || {};
         arbok.valg = Object.assign({ design: 'klassisk', forord: '', forsidebilde: null, utelatt: [], utenBilde: [] }, data.valg || {});
         $('a-ar').value = String(ar);
+        $('b-takk').hidden = true;
+        bestilling.visSkjema = false;
         tegnArbok();
+        tegnBestilling();
         $('a-melding').hidden = true;
         $('a-innhold').hidden = false;
     }
@@ -449,7 +460,7 @@
             return;
         }
         if (!arbok.laster) {
-            arbok.laster = import('/arbok/visning.js?v=1').then(async (modul) => {
+            arbok.laster = import('/arbok/visning.js?v=2').then(async (modul) => {
                 arbok.fonter = await modul.lastFonter();
                 arbok.visning = modul;
             });
@@ -477,6 +488,93 @@
             $('a-ar').value = String(arbok.ar);
             tegnArbok();
         }
+        hentBestillinger();
+    }
+
+    // ---------- Bestilling ----------
+
+    const STATUS = {
+        venter_betaling: 'Venter på betaling',
+        betalt: 'Betalt. Boka blir sendt til trykk.',
+        sendt_til_trykk: 'Boka er sendt til trykk.',
+        sendt: 'Boka er sendt i posten.'
+    };
+    const ADRESSEFELT = ['fornavn', 'etternavn', 'adresse1', 'adresse2', 'postnummer', 'poststed', 'epost', 'telefon'];
+    const bestilling = { data: null, visSkjema: false };
+    const kr = (n) => n.toLocaleString('nb-NO') + ' kr';
+
+    async function hentBestillinger() {
+        try {
+            bestilling.data = await api('/api/eier/bestilling');
+        } catch (e) {
+            bestilling.data = null;
+            $('b-lukket').textContent = e.message;
+            $('b-lukket').hidden = false;
+            $('b-skjema').hidden = true;
+            $('b-betaling').hidden = true;
+            return;
+        }
+        Object.assign(PRIS, bestilling.data.pris);
+        tegnBestilling();
+    }
+
+    function tegnBestilling() {
+        const d = bestilling.data;
+        if (!d) return;
+        const aret = d.bestillinger.filter((b) => b.ar === arbok.ar && b.status !== 'kansellert');
+        const linjer = aret.map((b) => {
+            const li = el('li');
+            const test = b.betaling === 'test' && b.status !== 'venter_betaling' ? ' (testbetaling)' : '';
+            li.append(
+                el('b', null, 'Bestilling ' + b.nr),
+                el('span', null, ' · ' + dato.format(new Date(b.opprettet)) + ' · ' + flertall(b.antall, 'bok', 'bøker') + ' · ' + kr(b.belop)),
+                el('span', 'bestillinger__status', STATUS[b.status] + test)
+            );
+            return li;
+        });
+        const bestilt = aret.some((b) => b.status !== 'venter_betaling');
+        if (bestilt) {
+            linjer.push(el('li', 'bestillinger__merk', 'Endringer du gjør nå, gjelder ikke boka du har bestilt.'));
+        }
+        $('b-liste').replaceChildren(...linjer);
+        $('b-liste').hidden = !linjer.length;
+
+        const venter = aret.find((b) => b.status === 'venter_betaling');
+        $('b-lukket').textContent = 'Bestilling er ikke åpnet ennå. Valgene dine er lagret og brukes når boka trykkes.';
+        $('b-lukket').hidden = d.apen;
+        $('b-skjema').hidden = !d.apen || !!venter || (bestilt && !bestilling.visSkjema);
+        $('b-mer-rad').hidden = !d.apen || !!venter || !bestilt || bestilling.visSkjema;
+        $('b-betaling').hidden = !d.apen || !venter;
+        if (venter) {
+            const a = venter.adresse;
+            $('b-betaling-tekst').textContent = 'Bestilling ' + venter.nr + ': ' + flertall(venter.antall, 'bok', 'bøker') + ' med '
+                + venter.sider + ' sider, sendes til ' + a.fornavn + ' ' + a.etternavn + ', ' + a.postnummer + ' ' + a.poststed + '.';
+            $('b-betal').textContent = 'Betal ' + kr(venter.belop) + ' (test)';
+            $('b-betal').dataset.nr = String(venter.nr);
+        }
+        // Adressen fra forrige bestilling fylles inn, så eieren slipper å skrive den på nytt.
+        const forrige = d.bestillinger.find((b) => b.adresse && b.adresse.fornavn);
+        if (forrige && ADRESSEFELT.every((f) => !$('b-' + f).value)) {
+            ADRESSEFELT.forEach((f) => { $('b-' + f).value = forrige.adresse[f] || ''; });
+        }
+        if (!$('b-antall').options.length) {
+            for (let n = 1; n <= d.pris.maksAntall; n++) {
+                const valg = el('option', null, String(n));
+                valg.value = String(n);
+                $('b-antall').append(valg);
+            }
+        }
+        tegnSum();
+    }
+
+    function tegnSum() {
+        if (!bestilling.data) return;
+        const antall = Number($('b-antall').value) || 1;
+        $('b-videre').disabled = !arbok.sider;
+        $('b-sum').textContent = arbok.sider
+            ? flertall(antall, 'bok', 'bøker') + ' med ' + arbok.sider + ' sider: ' + kr(pris(arbok.sider) * antall + (PRIS.frakt || 0))
+                + (PRIS.frakt ? ' med frakt' : ', frakt er med')
+            : 'Boka kan ikke bestilles før feilen over er rettet.';
     }
 
     function punktRad(punkt) {
@@ -703,6 +801,61 @@
         endret();
     });
     $('a-lukk').addEventListener('click', () => $('a-stor').close());
+    $('b-antall').addEventListener('change', tegnSum);
+    $('b-mer').addEventListener('click', () => {
+        bestilling.visSkjema = true;
+        $('b-takk').hidden = true;
+        tegnBestilling();
+        $('b-antall').focus();
+    });
+    $('b-skjema').addEventListener('submit', async (hendelse) => {
+        hendelse.preventDefault();
+        $('b-feil').hidden = true;
+        if (!$('b-skjema').reportValidity() || !arbok.sider) return;
+        $('b-videre').disabled = true;
+        try {
+            await lagreNa();
+            if (arbok.ventende) throw new Error('Valgene dine for boka er ikke lagret. Prøv igjen.');
+            const adresse = {};
+            ADRESSEFELT.forEach((f) => { adresse[f] = $('b-' + f).value; });
+            await api('/api/eier/bestilling', 'POST', {
+                ar: arbok.ar, antall: Number($('b-antall').value), sider: arbok.sider, godkjent: $('b-godkjent').checked, adresse
+            });
+            $('b-godkjent').checked = false;
+            bestilling.visSkjema = false;
+            await hentBestillinger();
+            $('b-kort').scrollIntoView({ block: 'start' });
+        } catch (e) {
+            $('b-feil').textContent = e.message;
+            $('b-feil').hidden = false;
+        }
+        $('b-videre').disabled = !arbok.sider;
+    });
+    $('b-betal').addEventListener('click', async () => {
+        $('b-betal').disabled = true;
+        $('b-betaling-feil').hidden = true;
+        try {
+            const svar = await api('/api/eier/bestilling/' + $('b-betal').dataset.nr + '/betal', 'POST');
+            await hentBestillinger();
+            $('b-takk').textContent = 'Takk! Bestilling ' + svar.bestilling.nr + ' er betalt med testbetaling. Du ser statusen her på eiersiden.';
+            $('b-takk').hidden = false;
+        } catch (e) {
+            $('b-betaling-feil').textContent = e.message;
+            $('b-betaling-feil').hidden = false;
+        }
+        $('b-betal').disabled = false;
+    });
+    $('b-avbryt').addEventListener('click', async () => {
+        if (!confirm('Avbryte bestillingen?')) return;
+        $('b-betaling-feil').hidden = true;
+        try {
+            await api('/api/eier/bestilling/' + $('b-betal').dataset.nr, 'DELETE');
+            await hentBestillinger();
+        } catch (e) {
+            $('b-betaling-feil').textContent = e.message;
+            $('b-betaling-feil').hidden = false;
+        }
+    });
     $('a-stor').addEventListener('click', (hendelse) => {
         if (hendelse.target === $('a-stor')) $('a-stor').close();
     });

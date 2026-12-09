@@ -13,14 +13,11 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { DESIGN, FONTFILER, FORMAT, anslaOmslag, lagBokPdf } from '../public/arbok/arbok.js';
-import { PDFDocument } from '../public/arbok/pdf.js';
+import { DESIGN, FORMAT, anslaOmslag, lagBokPdf } from '../public/arbok/arbok.js';
+import { HILSEN_AR, ROT, hentHilsener, komma, lesFonter, lesMal, sky, slug, stopp } from './felles.mjs';
 
-const ROT = fileURLToPath(new URL('..', import.meta.url));
 const SRGB = '/System/Library/ColorSync/Profiles/sRGB Profile.icc';
-const MM = 25.4 / 72;
 
 const { values: valg } = parseArgs({
     options: {
@@ -44,29 +41,8 @@ const { values: valg } = parseArgs({
     }
 });
 
-function stopp(melding) {
-    console.error(melding);
-    process.exit(1);
-}
-
 const idListe = (s) => (s ? s.split(',').map((v) => Number(v.trim())).filter(Number.isInteger) : []);
-const komma = (v) => v.toFixed(1).replace('.', ',');
-
-async function lesFonter() {
-    const fonter = {};
-    for (const [navn, fil] of Object.entries(FONTFILER)) fonter[navn] = await readFile(join(ROT, 'public/arbok/fonter', fil));
-    return fonter;
-}
-
-function wrangler(args) {
-    return execFileSync('npx', ['wrangler', ...args], { cwd: ROT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-}
-
-const STED = valg.prod ? ['--remote'] : ['--local'];
-
-function d1(sql) {
-    return JSON.parse(wrangler(['d1', 'execute', 'kvist', ...STED, '--json', '--command', sql]))[0].results;
-}
+const kilde = sky(valg.prod);
 
 // Bildene fra gjestesiden er JPEG med inntil 1600 px. Egne bilder gjøres om til det samme, rettes opp og får sRGB.
 function tilJpeg(inn, ut) {
@@ -82,27 +58,12 @@ async function fraDatabasen(tmp) {
     if (!/^[a-z2-9]{8}$/.test(valg.kode || '')) stopp('Bruk --kode med skiltkoden (8 tegn), eller --demo.');
     const ar = valg.ar || String(new Date().getFullYear());
     if (!/^\d{4}$/.test(ar)) stopp('--ar må være et årstall.');
-    const [skilt] = d1("SELECT id, type, navn FROM skilt WHERE kode = '" + valg.kode + "'");
-    if (!skilt) stopp('Fant ikke skiltet i ' + (valg.prod ? 'databasen.' : 'den lokale databasen. Bruk --prod for den ekte.'));
-    // Alle hilsener eieren ser, uansett status. Norsk tid er UTC+1 ved årsskiftet, så en hilsen
-    // skrevet like etter midnatt nyttårsnatt hører til det nye året.
-    const rader = d1('SELECT id, navn, tekst, tur, bilde, opprettet FROM hilsen WHERE skilt_id = ' + skilt.id
-        + " AND strftime('%Y', opprettet, '+1 hour') = '" + ar + "' ORDER BY opprettet, id");
-    const hilsener = [];
-    for (const r of rader) {
-        let bilde = null;
-        if (r.bilde && /^[a-f0-9]{32}$/.test(r.bilde)) {
-            const fil = join(tmp, r.bilde + '.jpg');
-            try {
-                wrangler(['r2', 'object', 'get', 'kvist-bilder/' + r.bilde, ...STED, ...(valg.prod ? ['--jurisdiction', 'eu'] : []), '--file', fil]);
-                bilde = await readFile(fil);
-            } catch {
-                console.warn('Fant ikke bildet til hilsenen fra ' + r.navn + '. Den kommer med uten bilde.');
-            }
-        }
-        hilsener.push({ ...r, bilde });
-    }
-    const [lagret] = d1('SELECT valg, endret FROM arbok WHERE skilt_id = ' + skilt.id + ' AND ar = ' + Number(ar));
+    const [skilt] = kilde.d1("SELECT id, type, navn FROM skilt WHERE kode = '" + valg.kode + "'");
+    if (!skilt) stopp('Fant ikke skiltet i ' + kilde.navn + (valg.prod ? '.' : '. Bruk --prod for den ekte.'));
+    // Alle hilsener eieren ser, uansett status, sortert etter datoen gjesten var der.
+    const hilsener = await hentHilsener(kilde, 'SELECT id, navn, tekst, tur, bilde, opprettet, dato_fra, dato_til FROM hilsen WHERE skilt_id = '
+        + skilt.id + ' AND ' + HILSEN_AR + " = '" + ar + "' ORDER BY dato_fra, opprettet, id", tmp);
+    const [lagret] = kilde.d1('SELECT valg, endret FROM arbok WHERE skilt_id = ' + skilt.id + ' AND ar = ' + Number(ar));
     let eier = {};
     if (lagret) {
         eier = JSON.parse(lagret.valg);
@@ -134,15 +95,11 @@ async function demo(tmp) {
         tekst: t.tekst,
         tur: t.tur || null,
         opprettet: t.dato + ' 11:00:00',
+        datoFra: t.dato,
+        datoTil: t.til || null,
         bilde: t.bilde ? bilder[n++ % bilder.length] : null
     }));
     return { skilt: { type, navn: type === 'bat' ? 'Havblikk' : 'Fjellro' }, hilsener, ar: 2026, eier: { forsidebilde: 3 } };
-}
-
-async function lesMal(fil) {
-    const mal = await PDFDocument.load(await readFile(fil), { ignoreEncryption: true });
-    const { width, height } = mal.getPage(0).getSize();
-    return { bredde: width * MM, hoyde: height * MM };
 }
 
 if (valg.design && valg.design !== 'alle' && !DESIGN[valg.design]) {
@@ -152,24 +109,23 @@ if (valg.design && valg.design !== 'alle' && !DESIGN[valg.design]) {
 const fonter = await lesFonter();
 const tmp = await mkdtemp(join(tmpdir(), 'arbok-'));
 try {
-    const kilde = valg.demo ? await demo(tmp) : await fraDatabasen(tmp);
-    const eier = kilde.eier;
+    const bok = valg.demo ? await demo(tmp) : await fraDatabasen(tmp);
+    const eier = bok.eier;
     const designer = valg.design === 'alle' ? Object.keys(DESIGN) : [valg.design || eier.design || 'klassisk'];
     const mal = valg.mal ? await lesMal(valg.mal) : null;
     const rygg = valg.rygg ? Number(valg.rygg.replace(',', '.')) : undefined;
     await mkdir(join(ROT, valg.ut), { recursive: true });
-    const slug = (kilde.skilt.navn || valg.kode || 'skilt').toLocaleLowerCase('nb-NO')
-        .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const navn = slug(bok.skilt.navn || valg.kode || 'skilt');
 
     let siste = null;
     for (const d of designer) {
         const resultat = await lagBokPdf({
-            skilt: kilde.skilt,
-            hilsener: kilde.hilsener,
+            skilt: bok.skilt,
+            hilsener: bok.hilsener,
             fonter,
             valg: {
                 design: d,
-                ar: kilde.ar,
+                ar: bok.ar,
                 navn: valg.navn,
                 forord: valg.forord ?? eier.forord,
                 forsidebilde: valg.forside ? Number(valg.forside) : eier.forsidebilde,
@@ -180,7 +136,7 @@ try {
             },
             omslag: (innsider) => anslaOmslag(innsider, mal || { rygg })
         });
-        const fil = join(ROT, valg.ut, 'arbok-' + slug + '-' + d + (valg.hjelpelinjer ? '-hjelpelinjer' : '') + '.pdf');
+        const fil = join(ROT, valg.ut, 'arbok-' + navn + '-' + d + (valg.hjelpelinjer ? '-hjelpelinjer' : '') + '.pdf');
         await writeFile(fil, resultat.pdf);
         const { plan, omslag } = resultat;
         console.log('\nLagret ' + relative(process.cwd(), fil));

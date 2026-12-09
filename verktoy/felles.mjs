@@ -1,0 +1,90 @@
+// Det verktoy/arbok.mjs og verktoy/bestilling.mjs har felles: databasen og bildene via wrangler,
+// skriftene og Gelatos mal.
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { FONTFILER } from '../public/arbok/arbok.js';
+import { PDFDocument } from '../public/arbok/pdf.js';
+
+export const ROT = fileURLToPath(new URL('..', import.meta.url));
+const MM = 25.4 / 72;
+
+// Samme regel som HILSEN_AR i src/felles.js.
+export const HILSEN_AR = 'substr(dato_fra, 1, 4)';
+
+export function stopp(melding) {
+    console.error(melding);
+    process.exit(1);
+}
+
+function wrangler(args) {
+    try {
+        return execFileSync('npx', ['wrangler', ...args], { cwd: ROT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (feil) {
+        throw new Error(wranglerFeil(feil));
+    }
+}
+
+// Med --json legger wrangler feilen i stdout, ikke i stderr.
+function wranglerFeil(feil) {
+    let tekst;
+    try {
+        const svar = JSON.parse(feil.stdout).error;
+        const notater = (svar.notes || []).map((n) => n.text);
+        tekst = notater.length ? notater.join('\n') : svar.text;
+    } catch {
+        const ut = String(feil.stderr || '').trim();
+        tekst = ut ? ut.split('\n').slice(-3).join('\n') : feil.message;
+    }
+    if (/no such (table|column)/.test(tekst)) {
+        tekst += '\nDatabasen mangler en migrering. Kjør npm run db:prod (eller db:lokal) først.';
+    }
+    return tekst;
+}
+
+// prod = true bruker den ekte databasen og bøtta, ellers de lokale.
+export function sky(prod) {
+    const sted = prod ? ['--remote'] : ['--local'];
+    return {
+        navn: prod ? 'databasen' : 'den lokale databasen',
+        d1: (sql) => JSON.parse(wrangler(['d1', 'execute', 'kvist', ...sted, '--json', '--command', sql]))[0].results,
+        hentBilde: (nokkel, fil) => wrangler(['r2', 'object', 'get', 'kvist-bilder/' + nokkel, ...sted, ...(prod ? ['--jurisdiction', 'eu'] : []), '--file', fil])
+    };
+}
+
+export async function lesFonter() {
+    const fonter = {};
+    for (const [navn, fil] of Object.entries(FONTFILER)) fonter[navn] = await readFile(join(ROT, 'public/arbok/fonter', fil));
+    return fonter;
+}
+
+export async function lesMal(fil) {
+    const mal = await PDFDocument.load(await readFile(fil), { ignoreEncryption: true });
+    const { width, height } = mal.getPage(0).getSize();
+    return { bredde: width * MM, hoyde: height * MM };
+}
+
+export const komma = (v) => v.toFixed(1).replace('.', ',');
+
+export const slug = (tekst) => String(tekst).toLocaleLowerCase('nb-NO')
+    .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Hilsenene med bildene som bytes. sql må velge id, navn, tekst, tur, bilde, opprettet, dato_fra og dato_til.
+export async function hentHilsener(kilde, sql, tmp) {
+    const hilsener = [];
+    for (const r of kilde.d1(sql)) {
+        let bilde = null;
+        if (r.bilde && /^[a-f0-9]{32}$/.test(r.bilde)) {
+            const fil = join(tmp, r.bilde + '.jpg');
+            try {
+                kilde.hentBilde(r.bilde, fil);
+                bilde = await readFile(fil);
+            } catch {
+                console.warn('Fant ikke bildet til hilsenen fra ' + r.navn + '. Den kommer med uten bilde.');
+            }
+        }
+        hilsener.push({ ...r, datoFra: r.dato_fra, datoTil: r.dato_til, bilde });
+    }
+    return hilsener;
+}

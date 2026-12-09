@@ -92,6 +92,7 @@
             $('bare-eier').textContent = type.leser;
             $('takk-tekst').textContent = type.takk;
             $('dato').textContent = dato.format(new Date());
+            settDatogrenser();
             $('bok').hidden = false;
             lastTurnstile();
         } else if ($('praktisk').hidden) {
@@ -181,6 +182,36 @@
 
     $('fjern-bilde').addEventListener('click', nullstillBilde);
 
+    // Datoene er valgfrie: uten dato blir hilsenen datert dagen den skrives. Inntil ett år tilbake.
+    const isoDato = (tid) => tid.getFullYear() + '-' + String(tid.getMonth() + 1).padStart(2, '0') + '-' + String(tid.getDate()).padStart(2, '0');
+    const dag = (iso) => new Date(iso + 'T12:00:00');
+
+    function settDatogrenser() {
+        const idag = new Date();
+        const ettAr = new Date(idag);
+        ettAr.setFullYear(idag.getFullYear() - 1);
+        for (const felt of [$('f-fra'), $('f-til')]) {
+            felt.max = isoDato(idag);
+            felt.min = isoDato(ettAr);
+        }
+    }
+
+    function visDatoer() {
+        let fra = $('f-fra').value;
+        let til = $('f-til').value;
+        if (!fra && til) [fra, til] = [til, ''];
+        $('f-til').min = $('f-fra').value || $('f-fra').min;
+        if (!fra) $('dato').textContent = dato.format(new Date());
+        else if (!til || til <= fra) $('dato').textContent = dato.format(dag(fra));
+        else $('dato').textContent = dato.formatRange(dag(fra), dag(til));
+    }
+
+    $('f-fra').addEventListener('change', () => {
+        if ($('f-til').value && $('f-til').value < $('f-fra').value) $('f-til').value = '';
+        visDatoer();
+    });
+    $('f-til').addEventListener('change', visDatoer);
+
     $('skjema').addEventListener('submit', async (hendelse) => {
         hendelse.preventDefault();
         visFeil('');
@@ -203,6 +234,7 @@
             if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
 
             $('skjema').reset();
+            visDatoer();
             $('f-tekst').style.height = '';
             nullstillBilde();
             $('skjema').hidden = true;

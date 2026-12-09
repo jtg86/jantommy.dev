@@ -11,6 +11,27 @@ export const GRENSER = {
     kortTekst: 80
 };
 
+// Årboka: 749 kr for inntil 40 sider, 99 kr per 10 sider til. Frakt er med i prisen inntil videre.
+export const PRIS_ARBOK = { grunn: 749, sider: 40, tillegg: 99, frakt: 0, maksAntall: 5 };
+
+export function arbokPris(sider, antall) {
+    const perBok = PRIS_ARBOK.grunn + Math.max(0, Math.ceil((sider - PRIS_ARBOK.sider) / 10)) * PRIS_ARBOK.tillegg;
+    return perBok * antall + PRIS_ARBOK.frakt;
+}
+
+// Året en hilsen hører til i årboka, som SQL. dato_fra er i norsk tid.
+export const HILSEN_AR = 'substr(dato_fra, 1, 4)';
+
+export function osloDato(tid = new Date()) {
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Oslo' }).format(tid);
+}
+
+export function lesAr(tekst) {
+    if (!/^\d{4}$/.test(String(tekst ?? ''))) return null;
+    const ar = Number(tekst);
+    return ar >= 2024 && ar <= new Date().getUTCFullYear() + 1 ? ar : null;
+}
+
 export function json(data, status = 200) {
     return new Response(JSON.stringify(data), {
         status,
@@ -52,13 +73,17 @@ export async function finnEier(request, env) {
     return env.DB.prepare('SELECT * FROM skilt WHERE eier_hash = ?').bind(await sha256(treff[1])).first();
 }
 
-export function lesInfo(skilt) {
+export function lesObjekt(tekst) {
     try {
-        const info = JSON.parse(skilt.info);
-        return info && typeof info === 'object' ? info : {};
+        const verdi = JSON.parse(tekst);
+        return verdi && typeof verdi === 'object' ? verdi : {};
     } catch {
         return {};
     }
+}
+
+export function lesInfo(skilt) {
+    return lesObjekt(skilt.info);
 }
 
 export function visHilsen(rad) {
@@ -67,6 +92,8 @@ export function visHilsen(rad) {
         navn: rad.navn,
         tekst: rad.tekst,
         tur: rad.tur || '',
+        datoFra: rad.dato_fra || rad.opprettet.slice(0, 10),
+        datoTil: rad.dato_til || null,
         bilde: rad.bilde ? '/api/bilde/' + rad.bilde : null,
         opprettet: rad.opprettet.replace(' ', 'T') + 'Z'
     };
@@ -81,4 +108,38 @@ export function visSkilt(skilt) {
         oppsatt: !!skilt.oppsatt,
         info: lesInfo(skilt)
     };
+}
+
+export function visBestilling(rad) {
+    const iso = (tid) => (tid ? tid.replace(' ', 'T') + 'Z' : null);
+    return {
+        nr: rad.id,
+        ar: rad.ar,
+        status: rad.status,
+        betaling: rad.betaling,
+        sider: rad.sider,
+        antall: rad.antall,
+        belop: rad.belop,
+        adresse: lesObjekt(rad.adresse),
+        opprettet: iso(rad.opprettet),
+        betalt: iso(rad.betalt)
+    };
+}
+
+// Valgfritt varsel til deg når en bestilling er betalt, for eksempel til et emne i ntfy.
+// Varselet har ingen personopplysninger. Detaljene står i npm run bestilling.
+export async function varsleOmBestilling(env, rad) {
+    if (!env.VARSEL_URL) return;
+    const tekst = 'Bestilling ' + rad.id + ': årboka ' + rad.ar + ', ' + rad.sider + ' sider, ' + rad.antall + ' stk, '
+        + rad.belop + ' kr' + (rad.betaling === 'test' ? ' (testbetaling)' : '') + '.';
+    try {
+        const svar = await fetch(env.VARSEL_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', Title: 'Ny bestilling' },
+            body: tekst
+        });
+        if (!svar.ok) console.error('Varselet om bestilling ' + rad.id + ' feilet med status ' + svar.status + '.');
+    } catch (e) {
+        console.error('Varselet om bestilling ' + rad.id + ' feilet: ' + e.message);
+    }
 }
