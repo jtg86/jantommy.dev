@@ -1,6 +1,7 @@
 // Det verktoy/arbok.mjs og verktoy/bestilling.mjs har felles: databasen og bildene via wrangler,
 // skriftene og Gelatos mal.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +67,20 @@ export async function lesMal(fil) {
 }
 
 export const komma = (v) => v.toFixed(1).replace('.', ',');
+
+// Innstillingene for e-post: fra miljøet, ellers fra .dev.vars (som ikke er i git).
+export function miljo() {
+    const env = {};
+    try {
+        for (const linje of readFileSync(join(ROT, '.dev.vars'), 'utf8').split('\n')) {
+            const treff = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(linje);
+            if (treff) env[treff[1]] = treff[2].replace(/^"(.*)"$/, '$1');
+        }
+    } catch {
+        // Uten .dev.vars brukes bare miljøet.
+    }
+    return { ...env, ...process.env };
+}
 
 export const slug = (tekst) => String(tekst).toLocaleLowerCase('nb-NO')
     .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

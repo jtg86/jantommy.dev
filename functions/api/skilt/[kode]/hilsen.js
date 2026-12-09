@@ -1,4 +1,5 @@
-import { GRENSER, feil, finnSkilt, json, osloDato, rens, sha256, tilfeldigHex } from '../../../../src/felles.js';
+import { GRENSER, feil, finnSkilt, json, lagInnlogging, osloDato, rens, sha256, tilfeldigHex } from '../../../../src/felles.js';
+import { epostTilAlle, nyHilsenTilEier, tilKunde } from '../../../../src/epost.js';
 
 async function menneske(env, svar, ip) {
     if (!env.TURNSTILE_HEMMELIGHET) return true;
@@ -29,11 +30,20 @@ function lesDatoer(skjema) {
     return { fra, til: til && til !== fra ? til : null };
 }
 
+// Eieren får høyst en e-post i døgnet om nye hilsener, med en lenke som logger rett inn.
+async function varsleEier(env, skilt, navn) {
+    const rad = await env.DB.prepare(
+        "UPDATE skilt SET varslet = datetime('now') WHERE id = ? AND (varslet IS NULL OR varslet < datetime('now', '-1 day')) RETURNING id"
+    ).bind(skilt.id).first();
+    if (!rad) return;
+    await tilKunde(env, skilt.epost, nyHilsenTilEier(skilt, navn, await lagInnlogging(env, skilt.id, 'varsel', 24 * 7)));
+}
+
 async function antall(env, sql, ...verdier) {
     return (await env.DB.prepare(sql).bind(...verdier).first('n')) || 0;
 }
 
-export async function onRequestPost({ request, env, params }) {
+export async function onRequestPost({ request, env, params, waitUntil }) {
     const skilt = await finnSkilt(env, params.kode);
     if (!skilt) return feil(404, 'Fant ikke skiltet.');
     if (!skilt.gjestebok) return feil(403, 'Gjesteboka er ikke åpen.');
@@ -101,5 +111,6 @@ export async function onRequestPost({ request, env, params }) {
         throw e;
     }
 
+    if (skilt.epost && skilt.varsle && epostTilAlle(env)) waitUntil(varsleEier(env, skilt, navn));
     return json({ ok: true }, 201);
 }

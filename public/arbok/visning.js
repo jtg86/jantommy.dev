@@ -1,6 +1,6 @@
 // Forhåndsvisning av årboka på eiersiden. Sidene planlegges av den samme motoren som lager
 // PDF-en, med de samme skriftene, og tegnes her som SVG i millimeter.
-import { DESIGN, FONTFILER, FORMAT, lagFonter, planlegg } from './arbok.js?v=2';
+import { DESIGN, FONTFILER, FORMAT, lagFonter, planlegg } from './arbok.js?v=3';
 
 export { DESIGN, FORMAT, planlegg };
 

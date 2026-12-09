@@ -407,6 +407,8 @@ fieldset.felt { border: 0; margin: 0; padding: 0; min-width: 0; }
 :root[data-variant="utleie"] .skjema { background: #fff; border: 1px solid var(--linje); box-shadow: 0 16px 40px rgba(20,24,28,.1); }
 :root[data-variant="utleie"] .velg input:checked + span { background: var(--aksent); border-color: var(--aksent); }
 
+.felle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
 @media (max-width: 980px) {
     .historie { gap: 48px; }
     .gave { grid-template-columns: auto minmax(0, 1fr); padding: 36px 32px; }

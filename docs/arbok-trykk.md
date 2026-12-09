@@ -117,9 +117,12 @@ Betaling er ikke koblet på ennå. Inntil videre kan bare skilt med `testbestill
 3. `npm run bestilling` viser bestillingene, og `--lag <nr>` lager `utskrift/bestilling-<nr>/` med trykkfilen, `bestilling.txt` og `gelato.json`.
 4. Jeg lager bestillingen hos Gelato for hånd fra `bestilling.txt`, og setter status med `--status <nr> --til sendt_til_trykk` og senere `sendt`.
 
+Kunden får e-post når bestillingen er betalt, og når boka er sendt (`--status <nr> --til sendt --sporing <lenke>`). Det krever Workers Paid. På gratisplanen får bare jeg e-post om hver betalte bestilling.
+
 Neste steg:
 
 - Ekte betaling (Vipps eller kort) i stedet for testknappen.
+- Workers Paid, så kundene får e-post og serveren kan regne ut sidetallet selv. Nå kommer sidetallet fra eierens nettleser, og `--lag` advarer hvis boka blir et annet sidetall enn det som er betalt.
 - Avklare om frakt skal være med i prisen (`PRIS_ARBOK.frakt` er 0 nå).
 - Sende `gelato.json` til Gelatos API som kladdeordre (`orderType: "draft"`), når PDF-en ligger på en adresse Gelato kan hente den fra.
 
@@ -131,6 +134,7 @@ Neste steg:
 - Om baksiden av omslaget blir trykt.
 - Om vår egen PDF blir godtatt uten feil.
 - Emballasje og leveringstid til Norge.
+- Om kunden må betale importmoms eller et gebyr til Posten eller Bring ved levering. Det må være avklart før salget åpner.
 
 ## Andre leverandører som ble vurdert
 

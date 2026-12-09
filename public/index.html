@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Young+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -284,6 +284,11 @@
                 <span>Jeg vil gjerne ha tilbud om årboka også</span>
             </label>
 
+            <div class="felle" aria-hidden="true">
+                <label for="f-nettside">Nettside</label>
+                <input type="text" id="f-nettside" tabindex="-1" autocomplete="off">
+            </div>
+
             <button class="knapp" type="submit">Forhåndsbestill skiltet</button>
             <p class="kvittering" id="kvittering" role="status"></p>
             <small style="color:var(--dempet)">E-posten brukes bare til å si fra når skiltet kan bestilles.</small>
@@ -301,7 +306,7 @@
             <div><dt>Må gjestene laste ned en app?</dt><dd>Nei. Kameraet på mobilen åpner siden direkte, og ingen trenger å logge inn.</dd></div>
             <div><dt>Hva med dårlig dekning?</dt><dd>Siden er lett og laget for svakt nett. Bildene krympes på mobilen før de sendes, så en hilsen går gjennom selv med en strek dekning.</dd></div>
             <div><dt>Kan jeg gi skiltet i gave?</dt><dd>Ja. Du velger stil, og navnet kan graveres inn eller stå tomt. Mottakeren setter opp resten selv ved å skanne koden første gang.</dd></div>
-            <div><dt>Hvem kan lese det som skrives?</dt><dd>Bare du. Gjestene skriver hilsenen sin, men ser ikke hva andre har skrevet. Du leser alt på eiersiden din, og kan slette hilsener når du vil.</dd></div>
+            <div><dt>Hvem kan lese det som skrives?</dt><dd>Bare du. Gjestene skriver hilsenen sin, men ser ikke hva andre har skrevet. Du leser alt på eiersiden din, og kan slette hilsener når du vil. Bestiller du årboka, velger du selv hvilke hilsener og bilder som kommer med, og gjestene får vite at hilsenen kan havne i boka.</dd></div>
             <div><dt>Hva om det kommer veldig mange gjester?</dt><dd>Det er rom for 300 hilsener i året. Årboka har inntil 40 sider inkludert, og du kan utvide den med 10 sider om gangen.</dd></div>
             <div><dt>Hva skjer når den inkluderte tiden er over?</dt><dd>Da koster tjenesten en årspris, som du ser i prisene over. Sier du opp, kan du laste ned alt innholdet først.</dd></div>
         </dl>
@@ -331,6 +336,6 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>

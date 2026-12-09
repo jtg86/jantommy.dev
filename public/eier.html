@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
-    <link rel="stylesheet" href="/bok.css?v=7">
+    <link rel="stylesheet" href="/bok.css?v=8">
 </head>
 <body>
     <header class="topp">
@@ -21,6 +21,18 @@
 
     <main>
         <p class="melding" id="melding" role="status">Henter siden ...</p>
+        <p class="varsel" id="innlogget" role="status" hidden>Du er logget inn. Legg siden til på hjemskjermen eller som bokmerke, så slipper du å logge inn igjen.</p>
+
+        <form class="kort" id="glemt" hidden novalidate>
+            <h2>Mistet eierkortet?</h2>
+            <p class="hjelp">Har du lagt inn e-posten din på eiersiden, kan du få en lenke som logger deg inn.</p>
+            <label class="felt">
+                <span>E-post</span>
+                <input type="email" id="g-epost" maxlength="120" autocomplete="email" required>
+            </label>
+            <p class="varsel" id="g-svar" role="status" hidden></p>
+            <button type="submit" class="knapp bred" id="g-send">Send meg en lenke</button>
+        </form>
 
         <form class="kort" id="oppsett" hidden novalidate>
             <h2>Velkommen til skiltet ditt</h2>
@@ -32,6 +44,15 @@
             <label class="felt">
                 <span>Velkomsttekst til gjestene <small>(valgfritt)</small></span>
                 <textarea id="o-velkomst" maxlength="1500"></textarea>
+            </label>
+            <label class="felt">
+                <span>E-posten din <small>(valgfritt)</small></span>
+                <input type="email" id="o-epost" maxlength="120" autocomplete="email">
+                <small>Da kan du få varsel om nye hilsener, og en innloggingslenke hvis du mister eierkortet.</small>
+            </label>
+            <label class="kryss" id="o-tips-rad">
+                <input type="checkbox" id="o-tips">
+                <span>Send meg en e-post når årboka kan bestilles</span>
             </label>
             <p class="varsel feil" id="o-feil" role="alert" hidden></p>
             <button type="submit" class="knapp bred" id="o-ferdig">Ferdig</button>
@@ -153,6 +174,23 @@
                         <span>Gjestene kan skrive hilsener<small>Skru av for å stenge boka for nye hilsener.</small></span>
                     </label>
 
+                    <fieldset>
+                        <legend>E-post</legend>
+                        <label class="felt">
+                            <span>E-posten din <small>(valgfritt)</small></span>
+                            <input type="email" id="i-epost" maxlength="120" autocomplete="email">
+                        </label>
+                        <label class="kryss">
+                            <input type="checkbox" id="i-varsle">
+                            <span>Si fra når det kommer nye hilsener<small>Høyst en e-post i døgnet, med en lenke som logger deg inn.</small></span>
+                        </label>
+                        <label class="kryss" id="i-tips-rad">
+                            <input type="checkbox" id="i-tips">
+                            <span>Si fra når årboka kan bestilles</span>
+                        </label>
+                        <p class="hjelp">Med e-posten kan du også få en innloggingslenke hvis du mister eierkortet.<span id="i-epost-snart" hidden> E-post fra siden er ikke slått på ennå. Adressen lagres og brukes når den kommer.</span></p>
+                    </fieldset>
+
                     <fieldset id="i-utleie" hidden>
                         <legend>Praktisk informasjon</legend>
                         <div class="rad">
@@ -194,6 +232,6 @@
     <p class="lagrer" id="a-status" role="status" hidden></p>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/eier.js?v=6"></script>
+    <script src="/eier.js?v=7"></script>
 </body>
 </html>

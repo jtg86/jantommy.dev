@@ -4,6 +4,10 @@ compatibility_date = "2026-11-01"
 
 [vars]
 TURNSTILE_NOKKEL = "0x4AAAAAAGnrr1-u7WO2q3EJ"
+# E-post går fra denne Cloudflare-kontoen. EPOST_TIL_ALLE = "ja" sender også til eiere og kunder,
+# og krever Workers Paid. EPOST_TOKEN og EPOST_TIL_MEG er hemmeligheter i Pages.
+EPOST_KONTO = "e4c17384c653ac8c2219fbec8a1932c8"
+EPOST_TIL_ALLE = "nei"
 
 [[d1_databases]]
 binding = "DB"

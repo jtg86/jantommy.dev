@@ -2,8 +2,8 @@
     'use strict';
 
     const TYPER = {
-        hytte: { merke: 'Hyttebok', tittel: 'Skriv i hytteboka', tur: 'Tur eller anledning', eksempel: 'Påsketur til toppen', hint: 'Hva gjorde dere, og hvordan var turen?', leser: 'Bare hytteeieren leser det du skriver.', takk: 'Den ligger nå i hytteboka. Bare hytteeieren leser den.' },
-        bat: { merke: 'Loggbok', tittel: 'Skriv i loggboka', tur: 'Tur eller havn', eksempel: 'Kveldstur ut i skjærgården', hint: 'Hvor gikk turen, og hvordan var været?', leser: 'Bare båteieren leser det du skriver.', takk: 'Den ligger nå i loggboka. Bare båteieren leser den.' },
+        hytte: { merke: 'Hyttebok', tittel: 'Skriv i hytteboka', tur: 'Tur eller anledning', eksempel: 'Påsketur til toppen', hint: 'Hva gjorde dere, og hvordan var turen?', leser: 'Hilsenen og bildet går bare til hytteeieren, som kan ta dem med i årboka på papir.', takk: 'Den ligger nå i hytteboka hos hytteeieren.' },
+        bat: { merke: 'Loggbok', tittel: 'Skriv i loggboka', tur: 'Tur eller havn', eksempel: 'Kveldstur ut i skjærgården', hint: 'Hvor gikk turen, og hvordan var været?', leser: 'Hilsenen og bildet går bare til båteieren, som kan ta dem med i årboka på papir.', takk: 'Den ligger nå i loggboka hos båteieren.' },
         utleie: { merke: 'Velkommen', tittel: 'Legg igjen en hilsen', tur: 'Anledning', eksempel: 'Langhelg i mai', hint: 'Hvordan var oppholdet?', leser: 'Bare verten leser det du skriver.', takk: 'Den er sendt til verten. Ingen andre leser den.' }
     };
     const LANGSIDE = 1600;

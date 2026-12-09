@@ -2,7 +2,7 @@
     'use strict';
 
     const $ = (id) => document.getElementById(id);
-    const nokkel = location.hash.slice(1);
+    let nokkel = location.hash.slice(1);
     const dato = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
     // Når gjesten var der: en dag, eller fra og til.
     const dag = (iso) => new Date(iso + 'T12:00:00Z');
@@ -21,6 +21,7 @@
     let iAr = 0;
     let sistHentet = Date.now();
     let grense = 0;
+    let epostAktiv = false;
 
     function el(tag, klasse, tekst) {
         const e = document.createElement(tag);
@@ -460,7 +461,7 @@
             return;
         }
         if (!arbok.laster) {
-            arbok.laster = import('/arbok/visning.js?v=2').then(async (modul) => {
+            arbok.laster = import('/arbok/visning.js?v=3').then(async (modul) => {
                 arbok.fonter = await modul.lastFonter();
                 arbok.visning = modul;
             });
@@ -603,6 +604,11 @@
         $('i-navn').value = skilt.navn;
         $('i-velkomst').value = info.velkomst || '';
         $('i-gjestebok').checked = skilt.gjestebok;
+        $('i-epost').value = skilt.epost;
+        $('i-varsle').checked = skilt.varsle;
+        $('i-tips').checked = skilt.tipsArbok;
+        $('i-tips-rad').hidden = skilt.type === 'utleie';
+        $('i-epost-snart').hidden = epostAktiv;
         $('i-utleie').hidden = skilt.type !== 'utleie';
         if (skilt.type !== 'utleie') return;
         $('i-innsjekk').value = info.innsjekk || '';
@@ -627,6 +633,9 @@
         return {
             navn: $('i-navn').value,
             gjestebok: $('i-gjestebok').checked,
+            epost: $('i-epost').value,
+            varsle: $('i-varsle').checked,
+            tipsArbok: $('i-tips').checked,
             info
         };
     }
@@ -669,22 +678,49 @@
         tegnQr(adresse);
     }
 
+    // En lenke fra e-post (#inn=...) byttes mot en ny eiernøkkel, som så står i adressen.
+    async function loggInn(token) {
+        const svar = await fetch('/api/eier/inn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })
+            .catch(() => { throw new Error('Fikk ikke kontakt. Sjekk dekningen og prøv igjen.'); });
+        const data = await svar.json().catch(() => ({}));
+        if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
+        nokkel = data.nokkel;
+        history.replaceState(null, '', '#' + nokkel);
+        $('innlogget').hidden = false;
+    }
+
+    function visGlemt(melding) {
+        $('melding').textContent = melding;
+        $('glemt').hidden = false;
+    }
+
     async function start() {
+        if (nokkel.startsWith('inn=')) {
+            try {
+                await loggInn(nokkel.slice(4));
+            } catch (e) {
+                history.replaceState(null, '', location.pathname);
+                visGlemt(e.message);
+                return;
+            }
+        }
         if (!/^[A-Za-z0-9_-]{40,64}$/.test(nokkel)) {
-            $('melding').textContent = 'Åpne eiersiden ved å skanne QR-koden på eierkortet.';
+            visGlemt('Åpne eiersiden ved å skanne QR-koden på eierkortet.');
             return;
         }
         let data;
         try {
             data = await api('/api/eier');
         } catch (e) {
-            $('melding').textContent = e.message;
+            if (e.message === 'Ugyldig eiernøkkel.') visGlemt('Denne eierlenken virker ikke. Bruk QR-koden på eierkortet.');
+            else $('melding').textContent = e.message;
             return;
         }
         skilt = data.skilt;
         hilsener = data.hilsener;
         iAr = data.iAr;
         grense = data.grense;
+        epostAktiv = data.epostAktiv;
         tegnSkilt();
         tegnListe();
         fyllInnstillinger();
@@ -723,6 +759,9 @@
         $('o-navn').placeholder = type.eksempel;
         $('o-navn').value = skilt.navn;
         $('o-velkomst').value = skilt.info.velkomst || '';
+        $('o-epost').value = skilt.epost;
+        $('o-tips').checked = skilt.tipsArbok;
+        $('o-tips-rad').hidden = skilt.type === 'utleie';
         $('teller').hidden = true;
         $('oppsett').hidden = false;
     }
@@ -743,6 +782,8 @@
         try {
             skilt = (await api('/api/eier', 'PATCH', {
                 navn: $('o-navn').value,
+                epost: $('o-epost').value,
+                tipsArbok: $('o-tips').checked,
                 oppsatt: true,
                 info: Object.assign({}, skilt.info, { velkomst: $('o-velkomst').value })
             })).skilt;
@@ -761,12 +802,34 @@
         window.scrollTo(0, 0);
     });
 
+    $('glemt').addEventListener('submit', async (hendelse) => {
+        hendelse.preventDefault();
+        if (!$('glemt').reportValidity()) return;
+        $('g-send').disabled = true;
+        $('g-svar').className = 'varsel';
+        try {
+            const svar = await fetch('/api/eier/glemt', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ epost: $('g-epost').value })
+            }).catch(() => { throw new Error('Fikk ikke kontakt. Sjekk dekningen og prøv igjen.'); });
+            const data = await svar.json().catch(() => ({}));
+            if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
+            $('g-svar').textContent = 'Hvis e-posten hører til et skilt, får du en lenke i løpet av et par minutter. Sjekk søppelposten hvis den ikke kommer.';
+        } catch (e) {
+            $('g-svar').className = 'varsel feil';
+            $('g-svar').textContent = e.message;
+            $('g-send').disabled = false;
+        }
+        $('g-svar').hidden = false;
+    });
+
     document.querySelectorAll('.faner button').forEach((fane) => {
         fane.addEventListener('click', () => {
             visFane(fane.dataset.fane);
             if (fane.dataset.fane === 'hilsener') oppdater();
         });
     });
+    // Ny nøkkel eller innloggingslenke i adressen mens siden er åpen: start på nytt med den.
+    window.addEventListener('hashchange', () => location.reload());
     document.addEventListener('visibilitychange', oppdater);
     window.addEventListener('focus', oppdater);
     setInterval(oppdater, 60000);

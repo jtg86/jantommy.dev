@@ -1,4 +1,5 @@
-import { GRENSER, feil, finnEier, json, lesInfo, rens, visHilsen, visSkilt } from '../../../src/felles.js';
+import { EPOST, GRENSER, feil, finnEier, json, lesInfo, rens, visEier, visHilsen } from '../../../src/felles.js';
+import { epostTilAlle } from '../../../src/epost.js';
 
 export async function onRequestGet({ request, env }) {
     const skilt = await finnEier(request, env);
@@ -12,10 +13,11 @@ export async function onRequestGet({ request, env }) {
     ).bind(skilt.id).first('n');
 
     return json({
-        skilt: visSkilt(skilt),
+        skilt: visEier(skilt),
         hilsener: hilsener.results.map(visHilsen),
         iAr: iAr || 0,
-        grense: GRENSER.perSkiltAr
+        grense: GRENSER.perSkiltAr,
+        epostAktiv: epostTilAlle(env)
     });
 }
 
@@ -57,6 +59,14 @@ export async function onRequestPatch({ request, env }) {
     if (navn.length > GRENSER.navn) return feil(400, 'Navnet kan ha inntil ' + GRENSER.navn + ' tegn.');
     const gjestebok = 'gjestebok' in inn ? (inn.gjestebok ? 1 : 0) : skilt.gjestebok;
     const oppsatt = inn.oppsatt === true ? 1 : skilt.oppsatt;
+    let epost = skilt.epost;
+    if ('epost' in inn) {
+        epost = rens(inn.epost).toLowerCase();
+        if (epost && (epost.length > 120 || !EPOST.test(epost))) return feil(400, 'Sjekk e-postadressen.');
+        epost = epost || null;
+    }
+    const varsle = 'varsle' in inn ? (inn.varsle ? 1 : 0) : skilt.varsle;
+    const tipsArbok = 'tipsArbok' in inn ? (inn.tipsArbok ? 1 : 0) : skilt.tips_arbok;
 
     let info = lesInfo(skilt);
     if (inn.info && typeof inn.info === 'object') {
@@ -68,8 +78,8 @@ export async function onRequestPatch({ request, env }) {
     }
 
     const rad = await env.DB.prepare(
-        'UPDATE skilt SET navn = ?, gjestebok = ?, oppsatt = ?, info = ? WHERE id = ? RETURNING *'
-    ).bind(navn, gjestebok, oppsatt, JSON.stringify(info), skilt.id).first();
+        'UPDATE skilt SET navn = ?, gjestebok = ?, oppsatt = ?, info = ?, epost = ?, varsle = ?, tips_arbok = ? WHERE id = ? RETURNING *'
+    ).bind(navn, gjestebok, oppsatt, JSON.stringify(info), epost, varsle, tipsArbok, skilt.id).first();
 
-    return json({ skilt: visSkilt(rad) });
+    return json({ skilt: visEier(rad) });
 }

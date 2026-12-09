@@ -136,12 +136,45 @@ npm run bestilling                                    # list orders
 npm run bestilling -- --lag <nr>                      # print file and order for Gelato
 npm run bestilling -- --status <nr> --til sendt_til_trykk
 ```
+Customers get an email when they have paid and when the book is sent
+(`--status <nr> --til sendt --sporing <link>`), and you get one for every paid
+order. `--forhand` lists pre-orders of the sign from the landing page, and
+`--paminn <year> --send` emails owners who asked to hear when the yearbook can
+be ordered.
+
 `--lag` writes `utskrift/bestilling-<nr>/` with the PDF, `bestilling.txt` (what
 to order and where to send it, for Gelato's dashboard) and `gelato.json` (the
 same order for Gelato's API, as a draft). The folder holds the customer's
 address, so it is not in git. Add `--prod` for the real database. If the Pages
 variable `VARSEL_URL` is set (for example an ntfy topic with a hard-to-guess
 name), you get a short message without personal data when an order is paid.
+
+### Email
+Email goes through Cloudflare Email Service. Pages Functions cannot use its
+binding, so `src/epost.js` calls the REST API with the token `EPOST_TOKEN`.
+On Workers Free it can only send to verified addresses in the account, so for
+now only you get email (`EPOST_TIL_MEG`): pre-orders and paid orders. Email to
+owners and customers (new greetings, login links, order confirmations, the
+yearbook reminder) is built, and starts when `EPOST_TIL_ALLE` in
+`wrangler.toml` is `"ja"`, which needs Workers Paid.
+
+Setup, once, in the Cloudflare dashboard:
+1. Email Routing on `takkforturen.no`: forward `post@takkforturen.no` to your
+   own address, and verify that address.
+2. Email Service, Email Sending: onboard `takkforturen.no`.
+3. An API token with Email Sending: Edit, then
+   `npx wrangler pages secret put EPOST_TOKEN` and `npx wrangler pages secret put EPOST_TIL_MEG`.
+
+For `npm run bestilling` to send email, put the same values in `.dev.vars`.
+
+Owners can add an email address on the owner page. With it they get at most
+one email a day about new greetings, with a link that logs them in, and can
+ask for a login link if they lose the owner card. A login link gives a new
+owner key (table `eiernokkel`), and the key on the card keeps working.
+
+`public/vilkar.html` and `public/personvern.html` are the sales terms and the
+privacy policy. They are not linked and have `noindex` until the fields
+marked in yellow (the company's name, number and address) are filled in.
 
 ### Cloudflare resources
 The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU

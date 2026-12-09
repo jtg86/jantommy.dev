@@ -3,15 +3,21 @@
 //   npm run bestilling -- [--prod]                         alle bestillinger, nyeste først
 //   npm run bestilling -- --lag 12 [--prod] [--mal <Gelatos mal.pdf>] [--rygg <mm>] [--sider 50]
 //       lager trykkfilen og bestillingen til Gelato i utskrift/bestilling-12/
-//   npm run bestilling -- --status 12 --til sendt_til_trykk|sendt|kansellert [--prod]
+//   npm run bestilling -- --status 12 --til sendt_til_trykk|sendt|kansellert [--sporing <lenke>] [--stille] [--prod]
+//       setter status, og kunden får e-post om sendt_til_trykk og sendt (ikke med --stille)
 //   npm run bestilling -- --testskilt <skiltkode> [--av] [--prod]
 //       lar skiltet bestille med testbetaling, så du kan prøve hele flyten
+//   npm run bestilling -- --forhand [--prod]              forhåndsbestillinger av skiltet
+//   npm run bestilling -- --paminn 2026 [--send] [--prod]
+//       eiere som har bedt om e-post når årboka kan bestilles; --send sender den
+// E-post bruker EPOST_TOKEN, EPOST_KONTO, EPOST_TIL_MEG og EPOST_TIL_ALLE fra miljøet eller .dev.vars.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { FORMAT, anslaOmslag, lagBokPdf } from '../public/arbok/arbok.js';
-import { ROT, hentHilsener, komma, lesFonter, lesMal, sky, stopp } from './felles.mjs';
+import { arbokTilEier, statusTilKunde, tilKunde } from '../src/epost.js';
+import { HILSEN_AR, ROT, hentHilsener, komma, lesFonter, lesMal, miljo, sky, stopp } from './felles.mjs';
 
 const { values: valg } = parseArgs({
     options: {
@@ -23,7 +29,12 @@ const { values: valg } = parseArgs({
         av: { type: 'boolean', default: false },
         mal: { type: 'string' },
         rygg: { type: 'string' },
-        sider: { type: 'string' }
+        sider: { type: 'string' },
+        sporing: { type: 'string' },
+        stille: { type: 'boolean', default: false },
+        forhand: { type: 'boolean', default: false },
+        paminn: { type: 'string' },
+        send: { type: 'boolean', default: false }
     }
 });
 
@@ -59,12 +70,52 @@ function liste() {
     console.log('\nLag filene til trykk med: npm run bestilling -- --lag <nr>' + (valg.prod ? ' --prod' : ''));
 }
 
-function settStatus() {
+async function settStatus() {
     const nr = nummer(valg.status, '--status');
     if (!STATUSER.includes(valg.til)) stopp('--til må være en av ' + STATUSER.join(', ') + '.');
-    const [rad] = kilde.d1("UPDATE bestilling SET status = '" + valg.til + "', endret = datetime('now') WHERE id = " + nr + ' RETURNING id, status');
+    if (valg.sporing && !/^https:\/\/\S+$/.test(valg.sporing)) stopp('--sporing må være en lenke som begynner med https://.');
+    const [rad] = kilde.d1("UPDATE bestilling SET status = '" + valg.til + "', endret = datetime('now') WHERE id = " + nr + ' RETURNING *');
     if (!rad) stopp('Fant ikke bestilling ' + nr + ' i ' + kilde.navn + '.');
     console.log('Bestilling ' + nr + ' er nå ' + STATUSTEKST[rad.status] + '.');
+    if (valg.stille || !['sendt_til_trykk', 'sendt'].includes(rad.status)) return;
+    const b = { nr: rad.id, ar: rad.ar, adresse: JSON.parse(rad.adresse) };
+    const sendt = await tilKunde(miljo(), b.adresse.epost, statusTilKunde(b, rad.status, valg.sporing));
+    console.log(sendt ? 'Kunden har fått e-post om det.' : 'Kunden fikk ikke e-post (se over). Si fra selv til ' + b.adresse.epost + '.');
+}
+
+function forhand() {
+    const rader = kilde.d1('SELECT * FROM forhandsbestilling ORDER BY id DESC LIMIT 500');
+    if (!rader.length) {
+        console.log('Ingen forhåndsbestillinger i ' + kilde.navn + '.');
+        return;
+    }
+    const BRUK = { hytte: 'hytte', bat: 'båt', utleie: 'utleie' };
+    for (const f of rader) {
+        console.log('#' + f.id + '  ' + dato(f.opprettet) + '  ' + BRUK[f.bruk] + ', ' + f.stil + (f.skiltnavn ? ', «' + f.skiltnavn + '»' : '')
+            + '  ' + (f.navn || '(uten navn)') + ' <' + f.epost + '>' + (f.gave ? '  gave' : '') + (f.arbok ? '  vil ha årbok' : ''));
+    }
+    console.log('\n' + rader.length + (rader.length === 1 ? ' forhåndsbestilling.' : ' forhåndsbestillinger.'));
+}
+
+async function paminn() {
+    if (!/^\d{4}$/.test(valg.paminn)) stopp('--paminn må være et årstall.');
+    const ar = valg.paminn;
+    const eiere = kilde.d1('SELECT s.id, s.type, s.navn, s.epost FROM skilt s WHERE s.epost IS NOT NULL AND s.tips_arbok = 1 AND s.type != \'utleie\''
+        + ' AND EXISTS (SELECT 1 FROM hilsen h WHERE h.skilt_id = s.id AND ' + HILSEN_AR.replace('dato_fra', 'h.dato_fra') + " = '" + ar + "')"
+        + ' AND NOT EXISTS (SELECT 1 FROM bestilling b WHERE b.skilt_id = s.id AND b.ar = ' + Number(ar) + " AND b.status IN ('betalt', 'sendt_til_trykk', 'sendt'))");
+    if (!eiere.length) {
+        console.log('Ingen eiere å minne på om årboka for ' + ar + ' i ' + kilde.navn + '.');
+        return;
+    }
+    for (const e of eiere) console.log('  ' + (e.navn || 'uten navn') + ' <' + e.epost + '>');
+    if (!valg.send) {
+        console.log((eiere.length === 1 ? '1 eier får' : eiere.length + ' eiere får') + ' e-post om årboka for ' + ar + '. Kjør på nytt med --send for å sende.');
+        return;
+    }
+    const env = miljo();
+    let sendt = 0;
+    for (const e of eiere) if (await tilKunde(env, e.epost, arbokTilEier(e, ar))) sendt++;
+    console.log('Sendte ' + sendt + ' av ' + eiere.length + ' e-poster.');
 }
 
 function testskilt() {
@@ -187,7 +238,9 @@ async function lag() {
 
 try {
     if (valg.lag) await lag();
-    else if (valg.status) settStatus();
+    else if (valg.status) await settStatus();
+    else if (valg.forhand) forhand();
+    else if (valg.paminn) await paminn();
     else if (valg.testskilt) testskilt();
     else liste();
 } catch (feil) {

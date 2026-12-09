@@ -1,4 +1,5 @@
 import { feil, finnEier, json, varsleOmBestilling, visBestilling } from '../../../../../src/felles.js';
+import { bestillingTilKunde, bestillingTilMeg, tilKunde, tilMeg } from '../../../../../src/epost.js';
 
 // Testbetaling: bestillingen blir betalt uten at penger trekkes. Bare for skilt med testbestilling,
 // og byttes ut med den ekte betalingen når den er på plass.
@@ -11,6 +12,12 @@ export async function onRequestPost({ request, env, params, waitUntil }) {
         "UPDATE bestilling SET status = 'betalt', betaling = 'test', betalt = datetime('now'), endret = datetime('now') WHERE id = ? AND skilt_id = ? AND status = 'venter_betaling' RETURNING *"
     ).bind(Number(params.nr), skilt.id).first();
     if (!rad) return feil(409, 'Bestillingen er allerede betalt eller avbrutt.');
-    waitUntil(varsleOmBestilling(env, rad));
-    return json({ bestilling: visBestilling(rad) });
+    const bestilling = visBestilling(rad);
+    const epost = { ...bestilling, skiltnavn: rad.navn, kode: skilt.kode };
+    waitUntil(Promise.all([
+        varsleOmBestilling(env, rad),
+        tilMeg(env, bestillingTilMeg(epost)),
+        tilKunde(env, bestilling.adresse.epost, bestillingTilKunde(epost))
+    ]));
+    return json({ bestilling });
 }

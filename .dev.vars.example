@@ -4,3 +4,8 @@ TURNSTILE_HEMMELIGHET=1x0000000000000000000000000000000AA
 
 # Valgfritt: adresse som får et kort varsel når en årbok er betalt, for eksempel et ntfy-emne.
 # VARSEL_URL=https://ntfy.sh/<vanskelig-a-gjette-navn>
+
+# Valgfritt: e-post lokalt og fra npm run bestilling. Uten EPOST_TOKEN sendes ingen e-post.
+# EPOST_TOKEN=<API-token med Email Sending: Edit>
+# EPOST_TIL_MEG=<din bekreftede e-postadresse>
+# EPOST_TIL_ALLE=ja

@@ -270,12 +270,30 @@ function vask(tekst, font, ctx, hvem) {
     return ut.replace(/[  ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-function bredde(tekst, font, storrelse, sperring = 0) {
-    return (font.widthOfTextAtSize(tekst, storrelse) + sperring * Math.max(0, [...tekst].length - 1)) / PT;
+// Å måle tekst med fontkit er tregt, så hver tekst måles bare en gang per font. Bredden er
+// proporsjonal med skriftstørrelsen, og lagres for størrelse 1.
+const breddelager = new WeakMap();
+
+function enhetsbredde(font, tekst) {
+    let lager = breddelager.get(font);
+    if (!lager) breddelager.set(font, lager = new Map());
+    let w = lager.get(tekst);
+    if (w === undefined) {
+        w = font.widthOfTextAtSize(tekst, 1);
+        lager.set(tekst, w);
+    }
+    return w;
 }
 
+function bredde(tekst, font, storrelse, sperring = 0) {
+    return (enhetsbredde(font, tekst) * storrelse + sperring * Math.max(0, [...tekst].length - 1)) / PT;
+}
+
+// En linje er like bred som ordene og mellomrommene til sammen, så hvert ord måles bare en gang.
 function brytLinjer(tekst, font, storrelse, maks, sperring) {
     const mal = (s) => bredde(s, font, storrelse, sperring);
+    const linjemal = (enheter, tegn) => (enheter * storrelse + sperring * Math.max(0, tegn - 1)) / PT;
+    const mellomrom = enhetsbredde(font, ' ');
     const linjer = [];
     for (const avsnitt of tekst.split('\n')) {
         const ord = avsnitt.split(' ').filter(Boolean);
@@ -284,6 +302,8 @@ function brytLinjer(tekst, font, storrelse, maks, sperring) {
             continue;
         }
         let linje = '';
+        let enheter = 0;
+        let tegn = 0;
         for (let o of ord) {
             while (mal(o) > maks && o.length > 1) {
                 let n = o.length - 1;
@@ -293,12 +313,19 @@ function brytLinjer(tekst, font, storrelse, maks, sperring) {
                 linje = '';
                 o = o.slice(n);
             }
-            const prov = linje ? linje + ' ' + o : o;
-            if (!linje || mal(prov) <= maks) {
-                linje = prov;
+            const w = enhetsbredde(font, o);
+            const n = [...o].length;
+            const provEnheter = linje ? enheter + mellomrom + w : w;
+            const provTegn = linje ? tegn + 1 + n : n;
+            if (!linje || linjemal(provEnheter, provTegn) <= maks) {
+                linje = linje ? linje + ' ' + o : o;
+                enheter = provEnheter;
+                tegn = provTegn;
             } else {
                 linjer.push(linje);
                 linje = o;
+                enheter = w;
+                tegn = n;
             }
         }
         if (linje) linjer.push(linje);
@@ -849,7 +876,7 @@ function tegn(side, elementer, ctx, geo) {
             tegnTekst(side, e, ctx, X, Y);
         } else if (e.t === 'ryggtekst') {
             const font = ctx.fonter[e.font];
-            const w = font.widthOfTextAtSize(e.tekst, e.storrelse);
+            const w = enhetsbredde(font, e.tekst) * e.storrelse;
             side.drawText(e.tekst, {
                 x: X(e.x) - e.storrelse * 0.35, y: Y(e.y) + w / 2, size: e.storrelse, font, color: farge(e.farge), rotate: degrees(-90)
             });

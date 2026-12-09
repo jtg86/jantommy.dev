@@ -38,7 +38,8 @@ export async function onRequestGet({ request, env }) {
 }
 
 // Bestillingen fryser boka slik den er nå: eierens lagrede valg og hilsenene som er med.
-// Sidetallet kommer fra forhåndsvisningen, og npm run bestilling sjekker det før trykk.
+// Sidetallet kommer fra forhåndsvisningen, og npm run bestilling sjekker det før trykk. Å regne det
+// ut her tar rundt 200 ms CPU, mer enn Workers Free tillater, så det venter til Workers Paid.
 export async function onRequestPost({ request, env }) {
     const skilt = await finnEier(request, env);
     if (!skilt) return feil(401, 'Ugyldig eiernøkkel.');

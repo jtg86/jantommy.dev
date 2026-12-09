@@ -1,6 +1,6 @@
 (function () {
-    // Sett inn adressen til skjematjenesten her når siden legges ut. Tom verdi gir testmodus.
-    const SKJEMA_ADRESSE = '';
+    // Forhåndsbestillingen lagres i databasen, og eieren av siden får en e-post. Tom verdi gir testmodus.
+    const SKJEMA_ADRESSE = '/api/forhandsbestilling';
 
     const VARIANTER = {
         hytte: {
@@ -350,7 +350,7 @@
             boks.innerHTML = '<div class="m-ark"><small id="m-dato">' + trygg(hvem[0]) + '</small><p id="m-vist">' + trygg(forste[1]) + '</p><b id="m-fra">Hilsen ' + trygg(hvem[1]) + '</b></div>' +
                 '<form class="skriv" id="m-skriv"><label for="m-tekst" style="font-weight:600;font-size:12px">Prøv selv</label>' +
                 '<input id="m-tekst" type="text" maxlength="90" placeholder="Skriv en hilsen"><button type="submit">' + (tilstand.variant === 'bat' ? 'Skriv i loggboka' : 'Skriv i hytteboka') + '</button></form>' +
-                '<p class="m-note">Bare eieren leser det gjestene skriver.</p>';
+                '<p class="m-note">Hilsenen går bare til eieren, som kan ta den med i årboka.</p>';
             el('m-skriv').addEventListener('submit', function (e) {
                 e.preventDefault();
                 let felt = el('m-tekst'), tekst = felt.value.trim(); if (!tekst) { felt.focus(); return; }
@@ -443,12 +443,18 @@
         let ut = el('kvittering'), epost = el('f-epost').value.trim();
         ut.classList.add('vis');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(epost)) { ut.textContent = 'Skriv inn en gyldig e-postadresse.'; el('f-epost').focus(); return; }
-        let data = { bruk: tilstand.variant, stil: tilstand.stil, skiltnavn: el('f-skiltnavn').value.trim(), navn: el('f-navn').value.trim(), epost: epost, gave: el('f-gave').checked, arbok: el('f-arbok').checked };
+        let data = { bruk: tilstand.variant, stil: tilstand.stil, skiltnavn: el('f-skiltnavn').value.trim(), navn: el('f-navn').value.trim(), epost: epost, gave: el('f-gave').checked, arbok: el('f-arbok').checked, nettside: el('f-nettside').value };
         if (!SKJEMA_ADRESSE) { ut.textContent = 'Testmodus: bestillingen er ikke sendt. Skjemaet virker, men er ikke koblet til noe mottak ennå.'; return; }
         ut.textContent = 'Sender ...';
         fetch(SKJEMA_ADRESSE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-            .then(function (r) { if (!r.ok) throw new Error(r.status); ut.textContent = 'Takk! Du får en e-post når skiltet ditt kan bestilles.'; })
-            .catch(function () { ut.textContent = 'Bestillingen kom ikke frem. Prøv igjen om litt.'; });
+            .then(function (r) {
+                return r.json().catch(function () { return {}; }).then(function (svar) {
+                    if (!r.ok) throw new Error(svar.feil || 'Bestillingen kom ikke frem. Prøv igjen om litt.');
+                    ut.textContent = 'Takk! Du får en e-post når skiltet ditt kan bestilles.';
+                    el('skjema').querySelector('button[type="submit"]').disabled = true;
+                });
+            })
+            .catch(function (feil) { ut.textContent = feil.message === 'Failed to fetch' || feil.message === 'Load failed' ? 'Bestillingen kom ikke frem. Prøv igjen om litt.' : feil.message; });
     });
 
     settVariant(VARIANTER[location.hash.slice(1)] ? location.hash.slice(1) : 'hytte');

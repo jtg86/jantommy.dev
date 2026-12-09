@@ -67,10 +67,29 @@ export function finnSkilt(env, kode) {
     return env.DB.prepare('SELECT * FROM skilt WHERE kode = ?').bind(kode).first();
 }
 
+// Nøkkelen på eierkortet, eller en nøkkel eieren har fått ved å logge inn med en lenke på e-post.
 export async function finnEier(request, env) {
     const treff = /^Bearer ([A-Za-z0-9_-]{40,64})$/.exec(request.headers.get('Authorization') || '');
     if (!treff) return null;
-    return env.DB.prepare('SELECT * FROM skilt WHERE eier_hash = ?').bind(await sha256(treff[1])).first();
+    return env.DB.prepare('SELECT * FROM skilt WHERE eier_hash = ?1 OR id = (SELECT skilt_id FROM eiernokkel WHERE hash = ?1)')
+        .bind(await sha256(treff[1])).first();
+}
+
+export const EPOST = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function nyNokkel() {
+    return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Engangslenke som logger eieren inn på eiersiden. Bare hashen lagres.
+export async function lagInnlogging(env, skiltId, type, timer) {
+    const token = nyNokkel();
+    await env.DB.prepare("DELETE FROM innlogging WHERE utloper < datetime('now')").run();
+    await env.DB.prepare(
+        "INSERT INTO innlogging (hash, skilt_id, type, utloper) VALUES (?, ?, ?, datetime('now', ?))"
+    ).bind(await sha256(token), skiltId, type, '+' + timer + ' hours').run();
+    return 'https://takkforturen.no/eier#inn=' + token;
 }
 
 export function lesObjekt(tekst) {
@@ -108,6 +127,11 @@ export function visSkilt(skilt) {
         oppsatt: !!skilt.oppsatt,
         info: lesInfo(skilt)
     };
+}
+
+// Det eieren ser om sitt eget skilt. visSkilt går også til gjestene, så e-posten må ikke stå der.
+export function visEier(skilt) {
+    return { ...visSkilt(skilt), epost: skilt.epost || '', varsle: !!skilt.varsle, tipsArbok: !!skilt.tips_arbok };
 }
 
 export function visBestilling(rad) {
