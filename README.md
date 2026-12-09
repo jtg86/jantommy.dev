@@ -83,25 +83,6 @@ How it fits together:
   `jantommy.dev` and `jantommydev.pages.dev`, so local development needs Cloudflare's
   test keys: `cp .dev.vars.example .dev.vars`.
 
-## The yearbook
-`src/arbok.js` turns a sign's greetings into one print-ready PDF for Gelato's
-hardcover photo book (20x20 cm): the cover spread, a blank endpaper, the inner
-pages and a blank endpaper. It takes the owner's choices as input (design,
-cover photo, foreword, greetings to leave out, greetings to print without their
-photo), so the owner page can use the same code later. There are three designs:
-`klassisk`, `fotoalbum` and `gjestebok`.
-
-```bash
-npm run arbok -- --demo --design alle
-npm run arbok -- --kode <skiltkode> --design gjestebok
-```
-`--demo` uses the made-up greetings in `verktoy/arbok-demo.json` and the site
-photos, or your own photos with `--bilder <folder>`. `--kode` reads a sign from
-the local database and R2. The PDFs land in `utskrift/` (not in git). The spine
-width is an estimate until you pass Gelato's template with `--mal <file>` or set
-`--rygg`. `--hjelpelinjer` draws trim, safe area and cover panels for checking.
-All options are listed at the top of `verktoy/arbok.mjs`. Supplier, prices and file rules: `docs/arbok-trykk.md`.
-
 ### Cloudflare resources
 The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU
 jurisdiction, so greetings and photos are stored in the EU. They were made with:

@@ -6,17 +6,9 @@
         "dev": "wrangler pages dev --port 8788",
         "db:lokal": "wrangler d1 migrations apply kvist --local",
         "db:prod": "wrangler d1 migrations apply kvist --remote",
-        "skilt": "node verktoy/nytt-skilt.mjs",
-        "arbok": "node verktoy/arbok.mjs"
+        "skilt": "node verktoy/nytt-skilt.mjs"
     },
     "devDependencies": {
-        "@fontsource/caveat": "^5.3.1",
-        "@fontsource/instrument-sans": "^5.3.1",
-        "@fontsource/young-serif": "^5.3.1",
         "wrangler": "^4.172.0"
-    },
-    "dependencies": {
-        "@pdf-lib/fontkit": "^1.1.1",
-        "pdf-lib": "^1.17.1"
     }
 }
