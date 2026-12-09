@@ -20,6 +20,7 @@
     let hilsener = [];
     let filter = 'alle';
     let iAr = 0;
+    let sistHentet = Date.now();
     let grense = 0;
 
     function el(tag, klasse, tekst) {
@@ -259,6 +260,23 @@
         }
     }
 
+    // Henter listen på nytt når eieren kommer tilbake til siden, så nye hilsener vises uten omlasting.
+    async function oppdater() {
+        if (!skilt || !skilt.oppsatt || document.hidden || Date.now() - sistHentet < 5000) return;
+        sistHentet = Date.now();
+        let data;
+        try {
+            data = await api('/api/eier');
+        } catch {
+            return;
+        }
+        const merke = (liste) => liste.map((h) => h.id + h.status).join();
+        const endret = merke(data.hilsener) !== merke(hilsener) || data.iAr !== iAr;
+        hilsener = data.hilsener;
+        iAr = data.iAr;
+        if (endret) tegnListe();
+    }
+
     function visOppsett() {
         const type = TYPER[skilt.type];
         $('o-tekst').textContent = type.tekst;
@@ -306,8 +324,14 @@
     });
 
     document.querySelectorAll('.faner button').forEach((fane) => {
-        fane.addEventListener('click', () => visFane(fane.dataset.fane));
+        fane.addEventListener('click', () => {
+            visFane(fane.dataset.fane);
+            if (fane.dataset.fane === 'hilsener') oppdater();
+        });
     });
+    document.addEventListener('visibilitychange', oppdater);
+    window.addEventListener('focus', oppdater);
+    setInterval(oppdater, 60000);
 
     $('filter').addEventListener('click', (hendelse) => {
         const valgt = hendelse.target.closest('button');
