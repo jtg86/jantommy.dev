@@ -3,3 +3,4 @@ node_modules/
 .wrangler/
 .dev.vars
 testskilt.lokal.txt
+utskrift/

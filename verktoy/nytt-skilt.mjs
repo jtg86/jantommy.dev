@@ -10,7 +10,7 @@ const { values: valg } = parseArgs({
     options: {
         type: { type: 'string' },
         navn: { type: 'string', default: '' },
-        domene: { type: 'string', default: 'https://jantommy.dev' },
+        domene: { type: 'string', default: 'https://takkforturen.no' },
         lokal: { type: 'boolean', default: false },
         prod: { type: 'boolean', default: false }
     }
