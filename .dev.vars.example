@@ -1,0 +1,3 @@
+# Cloudflares offentlige testnøkler for Turnstile: kontrollen består alltid.
+TURNSTILE_NOKKEL=1x00000000000000000000AA
+TURNSTILE_HEMMELIGHET=1x0000000000000000000000000000000AA

@@ -226,6 +226,10 @@
         if (!$('f-tekst').value.trim()) { visFeil('Skriv en hilsen.'); $('f-tekst').focus(); return; }
 
         const kropp = new FormData($('skjema'));
+        if (turnstileNokkel && !kropp.get('cf-turnstile-response')) {
+            visFeil('Sikkerhetskontrollen er ikke ferdig. Vent et par sekunder og prøv igjen.');
+            return;
+        }
         if (bilde) kropp.set('bilde', bilde, 'bilde.jpg');
 
         $('send').disabled = true;

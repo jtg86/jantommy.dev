@@ -2,6 +2,9 @@ name = "jantommydev"
 pages_build_output_dir = "public"
 compatibility_date = "2026-11-01"
 
+[vars]
+TURNSTILE_NOKKEL = "0x4AAAAAAGnrr1-u7WO2q3EJ"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "kvist"

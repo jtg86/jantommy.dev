@@ -15,6 +15,7 @@ Two parts:
 ## Run locally
 ```bash
 npm install
+cp .dev.vars.example .dev.vars
 npm run db:lokal
 npm run dev
 ```
@@ -72,8 +73,11 @@ How it fits together:
   60 per sign per day and 300 per sign per year.
 - Photos of greetings that are waiting or hidden are only served with the
   owner key.
-- Turnstile is off until `TURNSTILE_NOKKEL` (site key) and
-  `TURNSTILE_HEMMELIGHET` (secret) are set on the Pages project.
+- Turnstile checks every greeting. The site key is `TURNSTILE_NOKKEL` in
+  `wrangler.toml`, and the secret is the Pages secret `TURNSTILE_HEMMELIGHET`
+  (`npx wrangler pages secret put`). The widget only allows `jantommy.dev` and
+  `jantommydev.pages.dev`, so local development needs Cloudflare's
+  test keys: `cp .dev.vars.example .dev.vars`.
 
 ### Cloudflare resources
 The D1 database `kvist` and the R2 bucket `kvist-bilder` both use the EU
