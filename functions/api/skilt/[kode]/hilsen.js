@@ -1,4 +1,4 @@
-import { GRENSER, feil, finnSkilt, json, rens, sha256, tilfeldigHex, visHilsen } from '../../../../src/felles.js';
+import { GRENSER, feil, finnSkilt, json, rens, sha256, tilfeldigHex } from '../../../../src/felles.js';
 
 async function menneske(env, svar, ip) {
     if (!env.TURNSTILE_HEMMELIGHET) return true;
@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env, params }) {
     }
 
     // Skjult felt som bare roboter fyller ut.
-    if (skjema.get('nettside')) return json({ ok: true, status: 'venter', hilsen: null }, 201);
+    if (skjema.get('nettside')) return json({ ok: true }, 201);
 
     const navn = rens(skjema.get('navn'));
     const tekst = rens(skjema.get('tekst'));
@@ -68,16 +68,14 @@ export async function onRequestPost({ request, env, params }) {
         await env.BILDER.put(bilde, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
     }
 
-    const status = skilt.godkjenning ? 'venter' : 'synlig';
-    let rad;
     try {
-        rad = await env.DB.prepare(
-            'INSERT INTO hilsen (skilt_id, navn, tekst, tur, bilde, status, avsender) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *'
-        ).bind(skilt.id, navn, tekst, tur || null, bilde, status, avsender).first();
+        await env.DB.prepare(
+            "INSERT INTO hilsen (skilt_id, navn, tekst, tur, bilde, status, avsender) VALUES (?, ?, ?, ?, ?, 'synlig', ?)"
+        ).bind(skilt.id, navn, tekst, tur || null, bilde, avsender).run();
     } catch (e) {
         if (bilde) await env.BILDER.delete(bilde);
         throw e;
     }
 
-    return json({ ok: true, status, hilsen: status === 'synlig' ? visHilsen(rad, false) : null }, 201);
+    return json({ ok: true }, 201);
 }

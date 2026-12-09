@@ -1,77 +1,89 @@
 :root {
     color-scheme: light;
-    --sno: #f7f2ea;
-    --papir: #fffdf9;
-    --blekk: #231c17;
-    --dempet: #6a5f56;
-    --linje: #e4dacb;
+    --bord: #2a1c13;
+    --bord-bilde: none;
+    --bord-slor: linear-gradient(180deg, rgba(22,13,7,.38), rgba(22,13,7,.52));
+    --pa-bord: #f8f0e3;
+    --pa-bord-svak: #decfb9;
+    --pille: rgba(255,246,230,.1);
+    --pille-kant: rgba(255,246,230,.32);
+    --papir: #f6eedd;
+    --blekk: #2a211b;
+    --skriveblekk: #22304a;
+    --dempet: #6d5f50;
+    --linje: #dccfb8;
+    --strek: rgba(84,58,30,.26);
+    --perm: #5a2d1a;
     --aksent: #a8321f;
     --knapp: #a8321f;
     --knapp-tekst: #ffffff;
-    --topp: repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 2px, rgba(255,255,255,0) 2px 78px, rgba(0,0,0,.5) 78px 84px), linear-gradient(180deg, #2c1f17, #1e1510);
-    --topp-tekst: #f7f0e6;
-    --topp-svak: #e2d8cb;
     --radius: 8px;
-    --radius-kort: 14px;
     --display: "Young Serif", Georgia, "Times New Roman", serif;
     --display-vekt: 400;
     --tekst: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --skrift: "Caveat", "Bradley Hand", "Segoe Print", cursive;
 }
+:root[data-type="hytte"] { --bord-bilde: url("/bilder/hytte-bord.webp"); }
 :root[data-type="bat"] {
-    --sno: #f5f3ed;
-    --linje: #dcdcd3;
+    --bord: #4b1c0d;
+    --bord-bilde: url("/bilder/bat-bord.webp");
+    --bord-slor: linear-gradient(180deg, rgba(30,10,4,.4), rgba(30,10,4,.56));
+    --skriveblekk: #17324c;
+    --perm: #14324a;
     --aksent: #1b4f72;
     --knapp: #17384f;
-    --topp: linear-gradient(180deg, #17384f, #0b2030);
-    --topp-svak: #ecc876;
 }
 :root[data-type="utleie"] {
-    --sno: #f7f5f2;
-    --blekk: #1f2326;
-    --dempet: #5d666c;
-    --linje: #e3e5e7;
+    --bord: #ece7df;
+    --bord-slor: none;
+    --pa-bord: #1f2326;
+    --pa-bord-svak: #5d666c;
+    --pille: #ffffff;
+    --pille-kant: #d5d2cc;
+    --perm: #b9b2a6;
     --aksent: #c43d4b;
     --knapp: #c43d4b;
-    --topp: linear-gradient(180deg, #f7f5f2, #efece7);
-    --topp-tekst: #1f2326;
-    --topp-svak: #68727a;
-    --radius: 12px;
-    --radius-kort: 18px;
     --display: var(--tekst);
     --display-vekt: 600;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bord); }
 body {
     margin: 0;
-    background: var(--sno);
     color: var(--blekk);
     font: 17px/1.5 var(--tekst);
 }
-h1, h2, h3, p { margin: 0; }
+/* Bordet boka ligger på. Eget lag, fordi fast bakgrunn på body hakker på mobil. */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: -1;
+    background: var(--bord-slor), var(--bord-bilde) center / cover no-repeat;
+}
+h1, h2, h3, p, figure { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
 
 .topp {
-    background: var(--topp) center / cover;
-    color: var(--topp-tekst);
-    padding: 30px 20px 34px;
+    color: var(--pa-bord);
+    padding: 44px 20px 26px;
     text-align: center;
 }
-:root[data-type="hytte"] .topp, :root[data-type="bat"] .topp { padding: 64px 20px 56px; text-shadow: 0 1px 14px rgba(0,0,0,.55); }
-:root[data-type="hytte"] .topp { background-image: linear-gradient(180deg, rgba(20,14,22,.5), rgba(20,14,22,.62)), url("/bilder/hytte-ute.webp"); background-position: center 58%; }
-:root[data-type="bat"] .topp { background-image: linear-gradient(180deg, rgba(30,14,6,.5), rgba(30,14,6,.66)), url("/bilder/bat-ute.webp"); background-position: center 55%; }
-:root[data-type="utleie"] .topp { border-bottom: 1px solid var(--linje); }
+:root:not([data-type="utleie"]) .topp { text-shadow: 0 1px 12px rgba(0,0,0,.6); }
 .merke {
     font-size: 12px;
     font-weight: 600;
     letter-spacing: .2em;
     text-transform: uppercase;
-    color: var(--topp-svak);
+    color: var(--pa-bord-svak);
 }
 .topp h1 {
-    font: var(--display-vekt) clamp(30px, 9vw, 46px)/1.1 var(--display);
+    font: var(--display-vekt) clamp(32px, 9vw, 48px)/1.1 var(--display);
     margin-top: 6px;
     overflow-wrap: anywhere;
 }
@@ -79,40 +91,166 @@ button, input, textarea { font: inherit; color: inherit; }
     max-width: 30em;
     margin: 14px auto 0;
     white-space: pre-line;
-    opacity: .88;
+    opacity: .9;
 }
 
 main {
-    max-width: 580px;
+    max-width: 600px;
     margin: 0 auto;
-    padding: 22px 16px 56px;
+    padding: 4px 16px 60px;
 }
 section + section { margin-top: 34px; }
 h2 {
-    font: var(--display-vekt) 24px/1.2 var(--display);
+    font: var(--display-vekt) 25px/1.2 var(--display);
     margin-bottom: 14px;
 }
-.melding { text-align: center; color: var(--dempet); padding: 24px 0; }
+.melding { text-align: center; color: var(--pa-bord-svak); padding: 24px 0; }
 .varsel {
     margin: 14px 0;
     padding: 12px 14px;
     border-left: 4px solid var(--aksent);
-    background: var(--papir);
+    background: rgba(255,255,255,.62);
     border-radius: var(--radius);
 }
 .varsel.feil { border-color: #b3261e; color: #8c1d18; }
 
-.kort {
-    background: var(--papir);
-    border: 1px solid var(--linje);
-    border-radius: var(--radius-kort);
-    padding: 18px;
-    box-shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(60,40,20,.07);
+/* Arket: en side i boka */
+.ark {
+    position: relative;
+    background: var(--papir) url("/bilder/papir.webp") center / cover;
+    border-radius: 3px 9px 9px 3px;
+    padding: 24px 22px 26px 34px;
+    box-shadow:
+        2px 2px 0 #efe5d0, 3px 3px 0 #b7a98d,
+        5px 5px 0 #efe5d0, 6px 6px 0 #b7a98d,
+        4px 4px 0 8px var(--perm),
+        6px 26px 46px rgba(0,0,0,.55);
 }
+.ark::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30px;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(90deg, rgba(70,42,18,.3), rgba(70,42,18,.07) 48%, rgba(70,42,18,0));
+    pointer-events: none;
+}
+.ark + .ark { margin-top: 26px; }
+.ark h2 { margin-bottom: 18px; }
+.ark__dato {
+    font: 500 22px/1.2 var(--skrift);
+    color: var(--dempet);
+    text-align: right;
+    margin-bottom: 4px;
+}
+.ark__note { text-align: center; color: var(--dempet); font-size: 14px; margin-top: 12px; }
 @media (prefers-reduced-motion: no-preference) {
-    #hilsener .kort { animation: inn .5s cubic-bezier(.2,.7,.2,1) both; }
-    @keyframes inn { from { opacity: 0; transform: translateY(10px); } }
+    .ark { animation: inn .6s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes inn { from { opacity: 0; transform: translateY(12px); } }
 }
+
+/* Skrivelinjer */
+.strek { display: block; margin-bottom: 18px; }
+.strek > span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--dempet);
+}
+.strek > span small { font-weight: 400; letter-spacing: .04em; text-transform: none; font-size: 13px; }
+.strek input, .strek textarea, .hilsen .tekst, .hilsen .fra {
+    font: 500 26px/34px var(--skrift);
+    color: var(--skriveblekk);
+}
+.strek input, .strek textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    outline: 0;
+}
+.strek input { height: 38px; border-bottom: 1px solid var(--strek); }
+.strek input:focus { border-bottom: 2px solid var(--aksent); }
+.strek textarea, .hilsen .tekst {
+    background-image: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 33px, var(--strek) 33px 34px);
+    background-attachment: local;
+}
+.strek textarea { min-height: 170px; resize: none; overflow: hidden; }
+.strek textarea:focus { box-shadow: -8px 0 0 -6px var(--aksent); }
+.strek ::placeholder { color: rgba(60,50,45,.42); }
+.signatur { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.signatur > span {
+    flex: none;
+    font: 500 26px/34px var(--skrift);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--skriveblekk);
+}
+.signatur input { flex: 1; min-width: 0; }
+
+/* Bilde som er limt inn i boka */
+.lim {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 64px;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 1.5px dashed rgba(84,58,30,.42);
+    border-radius: 4px;
+    color: var(--dempet);
+    font-weight: 600;
+    cursor: pointer;
+}
+.lim small { font-weight: 400; }
+.lim svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.lim input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.lim:focus-within { outline: 3px solid var(--aksent); outline-offset: 2px; }
+.foto {
+    position: relative;
+    width: 88%;
+    margin: 18px auto 22px;
+    padding: 8px 8px 10px;
+    background: #fffefb;
+    box-shadow: 0 1px 2px rgba(40,25,10,.25), 0 8px 18px rgba(40,25,10,.22);
+    transform: rotate(-1.2deg);
+}
+.hilsen:nth-child(even) .foto { transform: rotate(1deg); }
+.foto::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: rgba(236,214,160,.78);
+    box-shadow: 0 1px 2px rgba(40,25,10,.18);
+}
+.foto img, .foto .bildeplass { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #e6dcc8; }
+.foto .bildeplass img { height: 100%; }
+.forhand button { position: absolute; top: 16px; right: 16px; background: #fffefb; }
+
+.takk { text-align: center; padding-top: 34px; padding-bottom: 34px; }
+.takk:focus { outline: 0; }
+.takk svg { width: 44px; height: 44px; fill: var(--aksent); margin-bottom: 6px; }
+.takk h2 { margin-bottom: 8px; }
+.takk p { font: 500 26px/34px var(--skrift); color: var(--skriveblekk); margin-bottom: 20px; }
+
+/* Vanlige kort: innstillinger, oppsett og praktisk info */
+.kort {
+    background: #fbf6ea;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 14px 34px rgba(0,0,0,.34);
+}
+:root[data-type="utleie"] .kort { background: #fff; box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 8px 24px rgba(60,40,20,.08); }
 .kort + .kort { margin-top: 14px; }
 
 .knapp {
@@ -133,13 +271,14 @@ h2 {
 .knapp.lys {
     background: transparent;
     color: var(--blekk);
-    border: 1px solid var(--linje);
+    border: 1px solid rgba(84,58,30,.34);
 }
 .knapp.liten { min-height: 40px; padding: 7px 14px; font-size: 15px; }
 .knapp.fare { color: #8c1d18; }
 :focus-visible { outline: 3px solid var(--aksent); outline-offset: 2px; }
+#kontroll:not(:empty) { margin-bottom: 14px; }
 
-/* Skjema */
+/* Skjema på eiersiden */
 .felt { display: block; margin-bottom: 14px; }
 .felt > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 5px; }
 .felt > span small { font-weight: 400; color: var(--dempet); }
@@ -148,7 +287,7 @@ h2 {
     padding: 11px 12px;
     border: 1px solid #b9ad9d;
     border-radius: var(--radius);
-    background: #fff;
+    background: #fffdf8;
 }
 .felt textarea { min-height: 130px; resize: vertical; }
 .hjelp { color: var(--dempet); font-size: 15px; margin-bottom: 16px; }
@@ -157,42 +296,31 @@ h2 {
 .kryss input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--aksent); }
 .kryss small { display: block; color: var(--dempet); }
 .felle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.forhand { position: relative; margin-bottom: 14px; }
-.forhand img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--radius); }
-.forhand button { position: absolute; top: 8px; right: 8px; background: #fff; }
 .rad { display: flex; gap: 10px; flex-wrap: wrap; }
-
-/* Hilsener */
-#hilsener { margin-top: 14px; }
-.hilsen { padding: 0; overflow: hidden; }
-.hilsen img, .hilsen .bildeplass {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    background: var(--linje);
-}
-.hilsen .inni { padding: 16px 18px 18px; }
-.hilsen .tekst { white-space: pre-line; overflow-wrap: anywhere; }
-.hilsen .fra { margin-top: 10px; color: var(--dempet); font-size: 15px; }
-.hilsen .fra b { color: var(--blekk); }
-.hilsen .handling { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.lapp {
-    display: inline-block;
-    margin-bottom: 8px;
-    padding: 2px 10px;
-    border-radius: 99px;
-    font-size: 13px;
-    font-weight: 600;
-    background: #fdecc8;
-    color: #6b4a00;
-}
-.lapp.skjult { background: #e4e7e5; color: #454d49; }
 .under { text-align: center; margin-top: 18px; }
+
+/* Hilsenene slik eieren blar i dem */
+.hilsen.ark {
+    box-shadow: 2px 2px 0 #efe5d0, 3px 3px 0 #b7a98d, 4px 18px 34px rgba(0,0,0,.5);
+}
+.hilsen h3 { font: var(--display-vekt) 21px/1.25 var(--display); margin-bottom: 8px; overflow-wrap: anywhere; }
+.hilsen .tekst { white-space: pre-line; overflow-wrap: anywhere; }
+.hilsen .fra { text-align: right; font-weight: 700; margin-top: 10px; overflow-wrap: anywhere; }
+.ark__bunn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--strek);
+    color: var(--dempet);
+    font-size: 14px;
+}
 
 /* Praktisk info for utleie */
 .tider { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-.tider div { background: var(--papir); border: 1px solid var(--linje); border-radius: var(--radius-kort); padding: 14px 16px; }
+.tider div { background: #fff; border-radius: 10px; padding: 14px 16px; }
 .tider span { display: block; font-size: 13px; color: var(--dempet); }
 .tider b { font-size: 20px; }
 .wifi dl { margin: 0 0 14px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
@@ -204,22 +332,24 @@ details.kort summary { padding: 16px 18px; font-weight: 600; cursor: pointer; }
 details.kort p { padding: 0 18px 18px; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Eierside */
-.faner { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
-.faner button, .filter button {
+.faner { display: flex; gap: 8px; margin-bottom: 26px; flex-wrap: wrap; justify-content: center; }
+.faner button {
     min-height: 44px;
-    padding: 8px 16px;
-    border: 1px solid var(--linje);
+    padding: 8px 18px;
+    border: 1px solid var(--pille-kant);
     border-radius: 99px;
-    background: var(--papir);
+    background: var(--pille);
+    color: var(--pa-bord);
     cursor: pointer;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
 }
-.faner button[aria-pressed="true"], .filter button[aria-pressed="true"] {
-    background: var(--blekk);
-    border-color: var(--blekk);
-    color: #fff;
+.faner button[aria-pressed="true"] {
+    background: var(--papir);
+    border-color: var(--papir);
+    color: var(--blekk);
+    font-weight: 600;
 }
-.filter { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-.filter button { min-height: 38px; padding: 5px 13px; font-size: 15px; }
 .punkt { border-top: 1px solid var(--linje); padding: 14px 0; }
 .qr { max-width: 260px; margin: 0 auto 16px; background: #fff; padding: 12px; border: 1px solid var(--linje); }
 .qr svg { display: block; width: 100%; height: auto; }
@@ -227,5 +357,10 @@ details.kort p { padding: 0 18px 18px; white-space: pre-line; overflow-wrap: any
 fieldset { border: 0; padding: 0; margin: 22px 0 0; }
 legend { font: var(--display-vekt) 20px/1.2 var(--display); padding: 0; margin-bottom: 12px; }
 
-footer { text-align: center; color: var(--dempet); font-size: 14px; padding: 0 16px 34px; }
+footer { text-align: center; color: var(--pa-bord-svak); font-size: 14px; padding: 0 16px 34px; }
 footer a { color: inherit; }
+
+@media (max-width: 420px) {
+    main { padding-left: 12px; padding-right: 16px; }
+    .ark { padding: 22px 18px 24px 30px; }
+}

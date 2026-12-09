@@ -11,14 +11,13 @@ const { values: valg } = parseArgs({
         type: { type: 'string' },
         navn: { type: 'string', default: '' },
         domene: { type: 'string', default: 'https://jantommy.dev' },
-        godkjenning: { type: 'boolean', default: false },
         lokal: { type: 'boolean', default: false },
         prod: { type: 'boolean', default: false }
     }
 });
 
 if (!['hytte', 'bat', 'utleie'].includes(valg.type) || valg.navn.length > 60) {
-    console.error('Bruk: npm run skilt -- --type hytte|bat|utleie [--navn "Navn på skiltet"] [--godkjenning] [--lokal | --prod] [--domene https://...]');
+    console.error('Bruk: npm run skilt -- --type hytte|bat|utleie [--navn "Navn på skiltet"] [--lokal | --prod] [--domene https://...]');
     process.exit(1);
 }
 
@@ -29,8 +28,8 @@ const nokkel = randomBytes(32).toString('base64url');
 const hash = createHash('sha256').update(nokkel).digest('hex');
 const tekst = (s) => "'" + s.replace(/'/g, "''") + "'";
 
-const sql = 'INSERT INTO skilt (kode, eier_hash, type, navn, godkjenning, gjestebok) VALUES ('
-    + [tekst(kode), tekst(hash), tekst(valg.type), tekst(valg.navn), valg.godkjenning ? 1 : 0, valg.type === 'utleie' ? 0 : 1].join(', ') + ');';
+const sql = 'INSERT INTO skilt (kode, eier_hash, type, navn, gjestebok) VALUES ('
+    + [tekst(kode), tekst(hash), tekst(valg.type), tekst(valg.navn), valg.type === 'utleie' ? 0 : 1].join(', ') + ');';
 
 if (valg.lokal || valg.prod) {
     execFileSync('npx', ['wrangler', 'd1', 'execute', 'kvist', valg.prod ? '--remote' : '--local', '--yes', '--command', sql], { stdio: ['ignore', 'ignore', 'inherit'] });

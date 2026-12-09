@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
 
     return json({
         skilt: visSkilt(skilt),
-        hilsener: hilsener.results.map((rad) => visHilsen(rad, true)),
+        hilsener: hilsener.results.map(visHilsen),
         iAr: iAr || 0,
         grense: GRENSER.perSkiltAr
     });
@@ -55,7 +55,6 @@ export async function onRequestPatch({ request, env }) {
 
     const navn = 'navn' in inn ? rens(inn.navn) : skilt.navn;
     if (navn.length > GRENSER.navn) return feil(400, 'Navnet kan ha inntil ' + GRENSER.navn + ' tegn.');
-    const godkjenning = 'godkjenning' in inn ? (inn.godkjenning ? 1 : 0) : skilt.godkjenning;
     const gjestebok = 'gjestebok' in inn ? (inn.gjestebok ? 1 : 0) : skilt.gjestebok;
     const oppsatt = inn.oppsatt === true ? 1 : skilt.oppsatt;
 
@@ -69,8 +68,8 @@ export async function onRequestPatch({ request, env }) {
     }
 
     const rad = await env.DB.prepare(
-        'UPDATE skilt SET navn = ?, godkjenning = ?, gjestebok = ?, oppsatt = ?, info = ? WHERE id = ? RETURNING *'
-    ).bind(navn, godkjenning, gjestebok, oppsatt, JSON.stringify(info), skilt.id).first();
+        'UPDATE skilt SET navn = ?, gjestebok = ?, oppsatt = ?, info = ? WHERE id = ? RETURNING *'
+    ).bind(navn, gjestebok, oppsatt, JSON.stringify(info), skilt.id).first();
 
     return json({ skilt: visSkilt(rad) });
 }

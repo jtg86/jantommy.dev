@@ -2,9 +2,9 @@
     'use strict';
 
     const TYPER = {
-        hytte: { merke: 'Hyttebok', tittel: 'Hytteboka', skriv: 'Skriv i hytteboka', tur: 'Tur eller anledning', eksempel: 'Påsketur til toppen', tom: 'Ingen har skrevet i hytteboka ennå. Bli den første.' },
-        bat: { merke: 'Loggbok', tittel: 'Loggboka', skriv: 'Skriv i loggboka', tur: 'Tur eller havn', eksempel: 'Kveldstur ut i skjærgården', tom: 'Ingen har skrevet i loggboka ennå. Bli den første.' },
-        utleie: { merke: 'Velkommen', tittel: 'Hilsener fra gjester', skriv: 'Legg igjen en hilsen', tur: 'Anledning', eksempel: 'Langhelg i mai', tom: 'Ingen hilsener ennå. Bli den første.' }
+        hytte: { merke: 'Hyttebok', tittel: 'Skriv i hytteboka', tur: 'Tur eller anledning', eksempel: 'Påsketur til toppen', hint: 'Hva gjorde dere, og hvordan var turen?', leser: 'Bare hytteeieren leser det du skriver.', takk: 'Den ligger nå i hytteboka. Bare hytteeieren leser den.' },
+        bat: { merke: 'Loggbok', tittel: 'Skriv i loggboka', tur: 'Tur eller havn', eksempel: 'Kveldstur ut i skjærgården', hint: 'Hvor gikk turen, og hvordan var været?', leser: 'Bare båteieren leser det du skriver.', takk: 'Den ligger nå i loggboka. Bare båteieren leser den.' },
+        utleie: { merke: 'Velkommen', tittel: 'Legg igjen en hilsen', tur: 'Anledning', eksempel: 'Langhelg i mai', hint: 'Hvordan var oppholdet?', leser: 'Bare verten leser det du skriver.', takk: 'Den er sendt til verten. Ingen andre leser den.' }
     };
     const LANGSIDE = 1600;
     const MAKS_BYTES = 1400000;
@@ -15,7 +15,6 @@
     const dato = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
 
     let bilde = null;
-    let eldste = null;
     let turnstileNokkel = null;
     let turnstileId = null;
 
@@ -24,33 +23,6 @@
         if (klasse) e.className = klasse;
         if (tekst != null) e.textContent = tekst;
         return e;
-    }
-
-    function hilsenKort(h) {
-        const kort = el('article', 'kort hilsen');
-        if (h.bilde) {
-            const img = el('img');
-            img.src = h.bilde;
-            img.alt = 'Bilde fra ' + h.navn;
-            img.loading = 'lazy';
-            kort.append(img);
-        }
-        const inni = el('div', 'inni');
-        inni.append(el('p', 'tekst', h.tekst));
-        const fra = el('p', 'fra');
-        fra.append(el('b', null, h.navn), ' · ' + (h.tur ? h.tur + ' · ' : '') + dato.format(new Date(h.opprettet)));
-        inni.append(fra);
-        kort.append(inni);
-        return kort;
-    }
-
-    function visHilsener(liste, forst) {
-        const beholder = $('hilsener');
-        liste.forEach((h) => {
-            const kort = hilsenKort(h);
-            if (forst) beholder.prepend(kort); else beholder.append(kort);
-        });
-        $('tom').hidden = beholder.children.length > 0;
     }
 
     function visPraktisk(info) {
@@ -80,19 +52,6 @@
         $('praktisk').hidden = !noe;
     }
 
-    async function hent(forId) {
-        const svar = await fetch('/api/skilt/' + kode + (forId ? '?for=' + forId : ''));
-        const data = await svar.json().catch(() => ({}));
-        if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
-        return data;
-    }
-
-    function visFlere(data) {
-        visHilsener(data.hilsener, false);
-        if (data.hilsener.length) eldste = data.hilsener[data.hilsener.length - 1].id;
-        $('flere').hidden = !data.flere;
-    }
-
     async function start() {
         if (!kode) {
             $('melding').textContent = 'Fant ikke skiltet. Skann QR-koden på nytt.';
@@ -100,7 +59,9 @@
         }
         let data;
         try {
-            data = await hent();
+            const svar = await fetch('/api/skilt/' + kode);
+            data = await svar.json().catch(() => ({}));
+            if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
         } catch (e) {
             $('melding').textContent = e.message;
             return;
@@ -124,13 +85,15 @@
         if (skilt.gjestebok) {
             turnstileNokkel = data.turnstile;
             $('bok-tittel').textContent = type.tittel;
-            $('skriv').textContent = type.skriv;
+            $('send').textContent = type.tittel;
             $('f-tur-tekst').textContent = type.tur;
             $('f-tur').placeholder = type.eksempel;
-            $('tom').textContent = type.tom;
+            $('f-tekst').placeholder = type.hint;
+            $('bare-eier').textContent = type.leser;
+            $('takk-tekst').textContent = type.takk;
+            $('dato').textContent = dato.format(new Date());
             $('bok').hidden = false;
-            visFlere(data);
-            $('tom').hidden = data.hilsener.length > 0;
+            lastTurnstile();
         } else if ($('praktisk').hidden) {
             $('melding').textContent = 'Her kommer det mer informasjon snart.';
             $('melding').hidden = false;
@@ -188,18 +151,16 @@
         document.head.append(skript);
     }
 
-    $('skriv').addEventListener('click', () => {
-        $('skriv').hidden = true;
-        $('takk').hidden = true;
-        $('skjema').hidden = false;
-        lastTurnstile();
-        $('f-navn').focus();
+    // Arket vokser med teksten, slik at linjene følger skriften.
+    $('f-tekst').addEventListener('input', () => {
+        $('f-tekst').style.height = 'auto';
+        $('f-tekst').style.height = $('f-tekst').scrollHeight + 'px';
     });
 
-    $('avbryt').addEventListener('click', () => {
-        $('skjema').hidden = true;
-        $('skriv').hidden = false;
-        visFeil('');
+    $('en-til').addEventListener('click', () => {
+        $('takk').hidden = true;
+        $('skjema').hidden = false;
+        $('f-tekst').focus();
     });
 
     $('f-bilde').addEventListener('change', async () => {
@@ -223,8 +184,8 @@
     $('skjema').addEventListener('submit', async (hendelse) => {
         hendelse.preventDefault();
         visFeil('');
-        if (!$('f-navn').value.trim()) { visFeil('Skriv navnet ditt.'); $('f-navn').focus(); return; }
         if (!$('f-tekst').value.trim()) { visFeil('Skriv en hilsen.'); $('f-tekst').focus(); return; }
+        if (!$('f-navn').value.trim()) { visFeil('Skriv navnet ditt nederst.'); $('f-navn').focus(); return; }
 
         const kropp = new FormData($('skjema'));
         if (turnstileNokkel && !kropp.get('cf-turnstile-response')) {
@@ -234,39 +195,27 @@
         if (bilde) kropp.set('bilde', bilde, 'bilde.jpg');
 
         $('send').disabled = true;
+        const knappetekst = $('send').textContent;
         $('send').textContent = 'Sender ...';
         try {
             const svar = await fetch('/api/skilt/' + kode + '/hilsen', { method: 'POST', body: kropp });
             const data = await svar.json().catch(() => ({}));
             if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
 
-            if (data.hilsen) visHilsener([data.hilsen], true);
-            $('takk').textContent = data.hilsen
-                ? 'Takk for hilsenen!'
-                : 'Takk for hilsenen! Den vises her når eieren har godkjent den.';
-            $('takk').hidden = false;
             $('skjema').reset();
+            $('f-tekst').style.height = '';
             nullstillBilde();
             $('skjema').hidden = true;
-            $('skriv').hidden = false;
-            $('takk').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            $('takk').hidden = false;
+            $('takk').focus({ preventScroll: true });
+            $('takk').scrollIntoView({ block: 'center' });
         } catch (e) {
             visFeil(e.message === 'Failed to fetch' || e.message === 'Load failed' ? 'Fikk ikke kontakt. Sjekk dekningen og prøv igjen.' : e.message);
         } finally {
             $('send').disabled = false;
-            $('send').textContent = 'Send hilsen';
+            $('send').textContent = knappetekst;
             if (turnstileId) window.turnstile.reset(turnstileId);
         }
-    });
-
-    $('flere').addEventListener('click', async () => {
-        $('flere').disabled = true;
-        try {
-            visFlere(await hent(eldste));
-        } catch (e) {
-            $('flere').hidden = true;
-        }
-        $('flere').disabled = false;
     });
 
     start();

@@ -21,8 +21,8 @@
             bilder: { bok: 'En gammel hyttebok med blanke sider på et bord med kaffe og vafler', ute: 'En tømmerhytte i snøen i blåtimen, med lys i vinduene og ski ved døra' },
             egH2: 'Årets gjester og turer, samlet på ett sted',
             egenskaper: [
-                ['Årets gjester', 'Hver hilsen får dato, navn og bilde. Du ser hvem som var der sist, og hva de skrev til dere.', 'hjerte'],
-                ['Turene', 'Gjestene legger inn turen de gikk: toppen, føret og fiskevannet. Neste gjest får tipsene med på kjøpet.', 'fjell'],
+                ['Årets gjester', 'Hver hilsen får dato, navn og bilde. Bare du leser dem, så gjestene kan skrive rett fra hjertet.', 'hjerte'],
+                ['Turene', 'Gjestene legger inn turen de gikk: toppen, føret og fiskevannet. Du ser hvor de har vært, og får tipsene med til neste tur.', 'fjell'],
                 ['Årboka', 'Hilsenene og bildene blir satt sammen til en innbundet bok når året er omme. Den får plass i hylla ved siden av de gamle hyttebøkene.', 'bok']
             ],
             steg: [
@@ -346,14 +346,17 @@
         let v = VARIANTER[tilstand.variant], boks = el('m-innhold');
         el('m-type').textContent = v.type;
         if (v.hilsener) {
-            boks.innerHTML = '<div id="m-liste" style="display:grid;gap:10px">' + v.hilsener.map(hilsenHTML).join('') + '</div>' +
+            let forste = v.hilsener[0], hvem = forste[0].split(' · ');
+            boks.innerHTML = '<div class="m-ark"><small id="m-dato">' + trygg(hvem[0]) + '</small><p id="m-vist">' + trygg(forste[1]) + '</p><b id="m-fra">Hilsen ' + trygg(hvem[1]) + '</b></div>' +
                 '<form class="skriv" id="m-skriv"><label for="m-tekst" style="font-weight:600;font-size:12px">Prøv selv</label>' +
-                '<input id="m-tekst" type="text" maxlength="90" placeholder="Skriv en hilsen"><button type="submit">Legg igjen hilsen</button></form>';
+                '<input id="m-tekst" type="text" maxlength="90" placeholder="Skriv en hilsen"><button type="submit">' + (tilstand.variant === 'bat' ? 'Skriv i loggboka' : 'Skriv i hytteboka') + '</button></form>' +
+                '<p class="m-note">Bare eieren leser det gjestene skriver.</p>';
             el('m-skriv').addEventListener('submit', function (e) {
                 e.preventDefault();
                 let felt = el('m-tekst'), tekst = felt.value.trim(); if (!tekst) { felt.focus(); return; }
-                el('m-liste').insertAdjacentHTML('afterbegin', hilsenHTML(['I dag · Deg', tekst, '']));
-                let liste = el('m-liste'); if (liste.children.length > 3) liste.lastElementChild.remove();
+                el('m-dato').textContent = 'I dag';
+                el('m-vist').textContent = tekst;
+                el('m-fra').textContent = 'Hilsen deg';
                 felt.value = '';
             });
         } else {

@@ -202,6 +202,12 @@ a { color: inherit; }
 .hilsen { background: var(--papir); border-radius: 8px; padding: 10px 11px; border-left: 3px solid var(--aksent); }
 .hilsen small { display: block; color: var(--dempet); font-size: 11px; margin-bottom: 3px; }
 .hilsen em { display: block; font-style: normal; font-size: 11px; color: var(--aksent); margin-top: 5px; font-weight: 600; }
+.m-ark { background: #f6eedd url("bilder/papir.webp") center / cover; border-radius: 2px 7px 7px 2px; padding: 12px 12px 12px 18px; box-shadow: inset 9px 0 10px -8px rgba(70,42,18,.45), 0 1px 2px rgba(60,40,20,.18), 0 8px 18px rgba(60,40,20,.16); }
+.m-ark small { display: block; text-align: right; color: var(--dempet); font: 500 15px/1.2 "Caveat", cursive; }
+.m-ark p, .m-ark b { display: block; font: 500 19px/26px "Caveat", cursive; color: #22304a; overflow-wrap: anywhere; }
+.m-ark p { min-height: 104px; background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 25px, rgba(84,58,30,.26) 25px 26px); }
+.m-ark b { text-align: right; font-weight: 700; margin-top: 4px; }
+.m-note { font-size: 11px; color: var(--dempet); text-align: center; }
 .skriv { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
 .skriv input { font: 13px var(--tekst); padding: 9px 10px; border: 1px solid var(--linje); border-radius: 6px; width: 100%; background: #fff; color: var(--blekk); }
 .skriv button { font: 600 13px var(--tekst); padding: 10px; border: 0; border-radius: 6px; background: var(--blekk); color: #fff; cursor: pointer; }

@@ -50,8 +50,8 @@ Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
 
 | URL | Who | What |
 |---|---|---|
-| `/s/<kode>` | Guests | The QR code engraved on the sign. Read the book, write a greeting, add a photo. Rental signs show check-in, wifi and guides. |
-| `/eier#<nokkel>` | Owner | The QR code on the owner card. Approve, hide and delete greetings, edit name, welcome text and rental info. |
+| `/s/<kode>` | Guests | The QR code engraved on the sign. Write a greeting and add a photo. Guests never see what others wrote. Rental signs show check-in, wifi and guides. |
+| `/eier#<nokkel>` | Owner | The QR code on the owner card. Read and delete greetings, edit name, welcome text and rental info. |
 
 ```bash
 npm run skilt -- --type hytte --navn "Fjellro" --lokal
@@ -59,8 +59,7 @@ npm run skilt -- --type hytte --navn "Fjellro" --lokal
 `--type` is `hytte`, `bat` or `utleie`. `--navn` is optional: leave it out when
 the sign is a gift, and the owner names it in the short setup that the owner
 page shows on the first visit (`oppsatt` in the `skilt` table). `--lokal` saves to the local database,
-`--prod` to the real one, and `--godkjenning` makes new greetings wait for the
-owner. The owner key is printed once and only its SHA-256 hash is stored, so
+`--prod` to the real one. The owner key is printed once and only its SHA-256 hash is stored, so
 a lost owner card means making a new key by hand.
 
 How it fits together:
@@ -74,8 +73,10 @@ How it fits together:
   strips location data. The server only accepts JPEG up to 1.5 MB.
 - Limits live in `GRENSER` in `src/felles.js`: 5 greetings per sender per hour,
   60 per sign per day and 300 per sign per year.
-- Photos of greetings that are waiting or hidden are only served with the
-  owner key.
+- Greetings are private to the owner. The guest API returns the sign only,
+  and photos are only served with the owner key. The `status` column in
+  `hilsen` and `godkjenning` in `skilt` are left over from when guests could
+  read the book, and are no longer used.
 - Turnstile checks every greeting. The site key is `TURNSTILE_NOKKEL` in
   `wrangler.toml`, and the secret is the Pages secret `TURNSTILE_HEMMELIGHET`
   (`npx wrangler pages secret put`). The widget only allows `jantommy.dev` and

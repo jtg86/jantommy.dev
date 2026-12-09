@@ -61,8 +61,8 @@ export function lesInfo(skilt) {
     }
 }
 
-export function visHilsen(rad, medStatus) {
-    const hilsen = {
+export function visHilsen(rad) {
+    return {
         id: rad.id,
         navn: rad.navn,
         tekst: rad.tekst,
@@ -70,8 +70,6 @@ export function visHilsen(rad, medStatus) {
         bilde: rad.bilde ? '/api/bilde/' + rad.bilde : null,
         opprettet: rad.opprettet.replace(' ', 'T') + 'Z'
     };
-    if (medStatus) hilsen.status = rad.status;
-    return hilsen;
 }
 
 export function visSkilt(skilt) {
@@ -79,7 +77,6 @@ export function visSkilt(skilt) {
         kode: skilt.kode,
         type: skilt.type,
         navn: skilt.navn,
-        godkjenning: !!skilt.godkjenning,
         gjestebok: !!skilt.gjestebok,
         oppsatt: !!skilt.oppsatt,
         info: lesInfo(skilt)
