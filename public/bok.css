@@ -1,29 +1,29 @@
 :root {
     color-scheme: light;
-    --sno: #f1f3f1;
-    --papir: #ffffff;
-    --blekk: #1b201e;
-    --dempet: #59635f;
-    --linje: #d3d9d5;
+    --sno: #f7f2ea;
+    --papir: #fffdf9;
+    --blekk: #231c17;
+    --dempet: #6a5f56;
+    --linje: #e4dacb;
     --aksent: #a8321f;
     --knapp: #a8321f;
     --knapp-tekst: #ffffff;
-    --topp: repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 2px, rgba(255,255,255,0) 2px 78px, rgba(0,0,0,.55) 78px 84px), linear-gradient(180deg, #2b2623, #1d1a18);
-    --topp-tekst: #f3efe9;
-    --topp-svak: #bdb6ad;
-    --radius: 3px;
-    --radius-kort: 4px;
+    --topp: repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 2px, rgba(255,255,255,0) 2px 78px, rgba(0,0,0,.5) 78px 84px), linear-gradient(180deg, #2c1f17, #1e1510);
+    --topp-tekst: #f7f0e6;
+    --topp-svak: #e2d8cb;
+    --radius: 8px;
+    --radius-kort: 14px;
     --display: "Young Serif", Georgia, "Times New Roman", serif;
     --display-vekt: 400;
     --tekst: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 }
 :root[data-type="bat"] {
-    --sno: #f1f5f7;
-    --linje: #cfd9df;
+    --sno: #f5f3ed;
+    --linje: #dcdcd3;
     --aksent: #1b4f72;
     --knapp: #17384f;
     --topp: linear-gradient(180deg, #17384f, #0b2030);
-    --topp-svak: #e3bd66;
+    --topp-svak: #ecc876;
 }
 :root[data-type="utleie"] {
     --sno: #f7f5f2;
@@ -54,12 +54,14 @@ h1, h2, h3, p { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
 
 .topp {
-    background: var(--topp);
+    background: var(--topp) center / cover;
     color: var(--topp-tekst);
     padding: 30px 20px 34px;
     text-align: center;
 }
-:root[data-type="bat"] .topp { border-bottom: 5px solid #b3312c; box-shadow: inset 0 -3px 0 #fff; }
+:root[data-type="hytte"] .topp, :root[data-type="bat"] .topp { padding: 64px 20px 56px; text-shadow: 0 1px 14px rgba(0,0,0,.55); }
+:root[data-type="hytte"] .topp { background-image: linear-gradient(180deg, rgba(20,14,22,.5), rgba(20,14,22,.62)), url("/bilder/hytte-ute.webp"); background-position: center 58%; }
+:root[data-type="bat"] .topp { background-image: linear-gradient(180deg, rgba(30,14,6,.5), rgba(30,14,6,.66)), url("/bilder/bat-ute.webp"); background-position: center 55%; }
 :root[data-type="utleie"] .topp { border-bottom: 1px solid var(--linje); }
 .merke {
     font-size: 12px;
@@ -105,6 +107,11 @@ h2 {
     border: 1px solid var(--linje);
     border-radius: var(--radius-kort);
     padding: 18px;
+    box-shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(60,40,20,.07);
+}
+@media (prefers-reduced-motion: no-preference) {
+    #hilsener .kort { animation: inn .5s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes inn { from { opacity: 0; transform: translateY(10px); } }
 }
 .kort + .kort { margin-top: 14px; }
 
@@ -139,7 +146,7 @@ h2 {
 .felt input[type="text"], .felt textarea {
     width: 100%;
     padding: 11px 12px;
-    border: 1px solid #9aa5a0;
+    border: 1px solid #b9ad9d;
     border-radius: var(--radius);
     background: #fff;
 }
@@ -220,5 +227,5 @@ details.kort p { padding: 0 18px 18px; white-space: pre-line; overflow-wrap: any
 fieldset { border: 0; padding: 0; margin: 22px 0 0; }
 legend { font: var(--display-vekt) 20px/1.2 var(--display); padding: 0; margin-bottom: 12px; }
 
-footer { text-align: center; color: var(--dempet); font-size: 14px; padding: 0 16px 30px; }
+footer { text-align: center; color: var(--dempet); font-size: 14px; padding: 0 16px 34px; }
 footer a { color: inherit; }

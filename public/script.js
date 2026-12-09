@@ -9,20 +9,29 @@
             ord: 'HYTTEBOK', navn: 'Fjellro', navnLedetekst: 'Navn på skiltet (hyttenavnet)',
             merke: 'Digital hyttebok på et skilt i tre',
             h1: 'Hytteboka som gjestene faktisk skriver i',
-            ingress: 'Heng skiltet på veggen. Gjestene skanner koden, skriver en hilsen og legger ved et bilde. Ingen app og ingen innlogging. Når året er omme, kan du få hele hytteåret trykt som bok.',
+            ingress: 'Heng skiltet ved døra. Gjestene skanner koden, skriver noen ord og legger ved et bilde fra turen. Ingen app og ingen innlogging. Du sitter igjen med hele hytteåret, samlet på ett sted.',
+            fordeler: ['Lasergravert i tre', 'Virker på alle mobiler', 'Sendes før påske 2027'],
+            historie: {
+                h2: 'Den gamle hytteboka ligger i skuffen',
+                tekst: 'Alle mener å skrive i den. Så skal bilen pakkes, ungene skal ha på votter, og boka blir liggende til neste gang. Mobilen har alle i lomma. Skiltet henger der gjestene går forbi, og en hilsen tar under et minutt.',
+                punkter: [['Under et minutt', 'Skann, skriv og send. Ferdig før bilen er varm.'], ['Bilder rett fra turen', 'Toppturen, fangsten og påskesola havner sammen med hilsenen.'], ['Les hjemmefra', 'Du ser hvem som har vært der, også når du selv er i byen.']]
+            },
+            sitat: 'Det siste gjestene sier før de drar, er «takk for turen». Nå blir det stående.',
+            gave: { h2: 'Gaven til den som har alt, og en hytte', tekst: 'Har du fått låne en hytte i påsken, eller skal du på hyttebesøk? Skiltet er gaven til vertskapet som faktisk blir brukt. Du velger stil, og mottakeren setter opp resten selv ved å skanne koden. Navnet på hytta kan graveres inn, eller stå tomt hvis du ikke vet det.' },
+            bilder: { bok: 'En gammel hyttebok med blanke sider på et bord med kaffe og vafler', ute: 'En tømmerhytte i snøen i blåtimen, med lys i vinduene og ski ved døra' },
             egH2: 'Årets gjester og turer, samlet på ett sted',
             egenskaper: [
-                ['Årets gjester', 'Hver hilsen får dato, navn og bilde. Du ser hvem som var der sist, og hva de skrev til dere.'],
-                ['Turene', 'Gjestene legger inn turen de gikk: toppen, føret og fiskevannet. Neste gjest får tipsene med på kjøpet.'],
-                ['Årboka', 'Hilsenene og bildene blir satt sammen til en innbundet bok når året er omme. Den får plass i hylla ved siden av de gamle hyttebøkene.']
+                ['Årets gjester', 'Hver hilsen får dato, navn og bilde. Du ser hvem som var der sist, og hva de skrev til dere.', 'hjerte'],
+                ['Turene', 'Gjestene legger inn turen de gikk: toppen, føret og fiskevannet. Neste gjest får tipsene med på kjøpet.', 'fjell'],
+                ['Årboka', 'Hilsenene og bildene blir satt sammen til en innbundet bok når året er omme. Den får plass i hylla ved siden av de gamle hyttebøkene.', 'bok']
             ],
             steg: [
-                ['Skiltet kommer i posten', 'Gravert med navnet på hytta og klart til bruk. Heng det ved døra eller peisen.'],
+                ['Skiltet kommer i posten', 'Gravert og klart til bruk. Heng det ved døra eller peisen.'],
                 ['Gjestene skanner og skriver', 'Kameraet på mobilen åpner hytteboka. En hilsen, et bilde og turen de gikk.'],
                 ['Du samler hytteåret', 'Les hilsenene hjemmefra, og bestill årboka når året er omme.']
             ],
             hilsener: [
-                ['Påsken 2026 · Familien Nordli', 'Fem dager med sol og skare. Takk for lånet!', 'Tur: Storenut, 9 km'],
+                ['Påsken 2026 · Familien Nordli', 'Fem dager med sol og skare. Takk for turen!', 'Tur: Storenut, 9 km'],
                 ['Vinterferien 2026 · Ingrid og Tor', 'Minus 18 på trappa og 24 inne. Peisen trekker best med spjeldet halvt åpent.', '']
             ],
             bok: { h2: 'Hele hytteåret, innbundet',
@@ -43,20 +52,29 @@
             ord: 'LOGGBOK', navn: 'Havblikk', navnLedetekst: 'Navn på skiltet (båtnavnet)',
             merke: 'Digital loggbok på et skilt i tre',
             h1: 'Loggboka som mannskapet fyller ut selv',
-            ingress: 'Fest skiltet i kahytten. Alle om bord skanner koden og legger inn dagens tur, havnen og et bilde. Etter sesongen kan du få hele sommeren trykt som bok.',
+            ingress: 'Fest skiltet i kahytten. Alle om bord skanner koden og legger inn dagens tur, havnen og et bilde. Ingen app og ingen innlogging. Etter sesongen har du hele sommeren samlet på ett sted.',
+            fordeler: ['Lasergravert i tre', 'Virker på alle mobiler', 'Sendes før påske 2027'],
+            historie: {
+                h2: 'Loggboka blir sjelden skrevet etter fortøyning',
+                tekst: 'Når båten ligger trygt og grillen er tent, er det ingen som leter fram penn og loggbok. Mobilen ligger allerede i hånda. Skiltet sitter i kahytten, og dagens tur er loggført før kaffen er klar.',
+                punkter: [['Under et minutt', 'Fra og til, vær og havn. Ferdig før kaffen er klar.'], ['Bilder rett fra dekk', 'Solnedgangen, fangsten og badingen havner sammen med turen.'], ['Bla i sommeren i vinter', 'Alt ligger samlet når båten står under presenning.']]
+            },
+            sitat: 'Etter en god dag på sjøen sier alle «takk for turen». Nå blir det stående.',
+            gave: { h2: 'Gaven til den som har alt, og en båt', tekst: 'Er du invitert med på tur i sommer? Skiltet er gaven til skipperen som faktisk blir brukt. Du velger stil, og mottakeren setter opp resten selv ved å skanne koden. Båtnavnet kan graveres inn, eller stå tomt hvis du ikke vet det.' },
+            bilder: { bok: 'En gammel loggbok med blanke sider på kartbordet i en trebåt', ute: 'En trebåt fortøyd ved en brygge på Sørlandet i kveldssol' },
             egH2: 'Årets mannskap og turer, samlet på ett sted',
             egenskaper: [
-                ['Årets mannskap og gjester', 'Alle som er med om bord kan skrive en hilsen med navn, dato og bilde. Ingen trenger app eller innlogging.'],
-                ['Turene og havnene', 'Fra og til, distanse, vær og hvor dere lå for natten. Neste sommer ser du hvilken uthavn som var best.'],
-                ['Årboka', 'Sesongens turer og hilsener blir satt sammen til en innbundet bok etter opptak. Fin å bla i når båten ligger under presenning.']
+                ['Årets mannskap og gjester', 'Alle som er med om bord kan skrive en hilsen med navn, dato og bilde. Ingen trenger app eller innlogging.', 'hjerte'],
+                ['Turene og havnene', 'Fra og til, distanse, vær og hvor dere lå for natten. Neste sommer ser du hvilken uthavn som var best.', 'anker'],
+                ['Årboka', 'Sesongens turer og hilsener blir satt sammen til en innbundet bok etter opptak. Fin å bla i når båten ligger under presenning.', 'bok']
             ],
             steg: [
-                ['Skiltet kommer i posten', 'Gravert med båtnavnet og klart til bruk. Fest det i kahytten eller ved styreplassen.'],
+                ['Skiltet kommer i posten', 'Gravert og klart til bruk. Fest det i kahytten eller ved styreplassen.'],
                 ['Mannskapet skanner og loggfører', 'Fra og til, vær, havn og et bilde. Det tar under et minutt.'],
                 ['Du samler sesongen', 'Bla i turene i vinter, og bestill årboka etter opptak.']
             ],
             hilsener: [
-                ['12. juli 2026 · Familien Aas', 'Lett sønnavind hele veien. Is på brygga og bading fra akterdekket.', 'Tur: Lyngør til Risør, 14 nm'],
+                ['12. juli 2026 · Familien Aas', 'Lett sønnavind hele veien og bading fra akterdekket. Takk for turen!', 'Tur: Lyngør til Risør, 14 nm'],
                 ['28. juni 2026 · Kari og Per', 'Lå langs gjestebrygga i Brekkestø. Makrellen bet rett utenfor.', '']
             ],
             bok: { h2: 'Hele sesongen, innbundet',
@@ -78,12 +96,13 @@
             merke: 'Digital gjestemappe på et skilt i tre',
             h1: 'Svar på det gjestene spør om, før de spør',
             ingress: 'Sett skiltet i gangen. Gjestene skanner koden og finner wifi, husregler, utsjekk og hvordan TV-en virker, på sitt eget språk. Du slipper meldingene sent på kvelden.',
+            fordeler: ['Lasergravert i tre', 'Virker på alle mobiler', 'Fire språk'],
             egH2: 'Praktisk info, regler og guider på ett sted',
             egenskaper: [
-                ['Praktisk info', 'Wifi, parkering, nøkler og søppel. Alt det gjestene ellers sender melding om klokka ti på kvelden.'],
-                ['Husregler og utsjekk', 'Ro etter 23, røyking og dyr. Utsjekklista krysser gjesten av på mobilen før avreise.'],
-                ['Guider til det som er vrient', 'TV-en, varmepumpa, oppvaskmaskinen og badstua. Korte steg med bilde av riktig knapp.'],
-                ['Gjestens eget språk', 'Du skriver på norsk. Gjesten leser på norsk, engelsk, tysk eller nederlandsk.']
+                ['Praktisk info', 'Wifi, parkering, nøkler og søppel. Alt det gjestene ellers sender melding om klokka ti på kvelden.', 'info'],
+                ['Husregler og utsjekk', 'Ro etter 23, røyking og dyr. Utsjekklista krysser gjesten av på mobilen før avreise.', 'liste'],
+                ['Guider til det som er vrient', 'TV-en, varmepumpa, oppvaskmaskinen og badstua. Korte steg med bilde av riktig knapp.', 'verktoy'],
+                ['Gjestens eget språk', 'Du skriver på norsk. Gjesten leser på norsk, engelsk, tysk eller nederlandsk.', 'sprak']
             ],
             steg: [
                 ['Skiltet kommer i posten', 'Gravert med navnet på stedet. Sett det i gangen eller på kjøkkenbenken.'],
@@ -104,6 +123,21 @@
             ]
         }
     };
+
+    const IKONER = {
+        hjerte: '<path d="M12 20c-5-3.8-7.5-6.6-7.5-9.5A4 4 0 0112 8a4 4 0 017.5 2.5c0 2.9-2.5 5.7-7.5 9.5z"/>',
+        fjell: '<path d="M2.5 19l6-10 3.5 5.5 2.5-3.5 7 8z"/><circle cx="17.5" cy="6" r="1.8"/>',
+        anker: '<circle cx="12" cy="5" r="2"/><path d="M12 7v13M8 11h8M4.5 14c1 4 4 6 7.5 6s6.5-2 7.5-6"/>',
+        bok: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19.5"/>',
+        info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+        liste: '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+        verktoy: '<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M9 15h6M9 18h3"/>',
+        sprak: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+    };
+
+    function ikon(navn) {
+        return IKONER[navn] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IKONER[navn] + '</svg>' : '';
+    }
 
     const tilstand = { variant: 'hytte', stil: 'norsk', stilValgt: false, navn: {}, };
     let teller = 0;
@@ -295,7 +329,7 @@
     function tegnSkilt() {
         let v = VARIANTER[tilstand.variant], navn = tilstand.navn[tilstand.variant];
         if (navn === undefined) navn = v.navn;
-        let adresse = 'https://jantommy.dev/#' + tilstand.variant;
+        let adresse = 'https://takkforturen.no/#' + tilstand.variant;
         document.documentElement.dataset.stil = tilstand.stil;
         document.querySelectorAll('[data-skilt]').forEach(function (n) {
             let stil = n.dataset.skilt === 'valgt' ? tilstand.stil : n.dataset.skilt;
@@ -340,7 +374,7 @@
         el('t-merke').textContent = v.merke; el('t-h1').textContent = v.h1; el('t-ingress').textContent = v.ingress;
         el('t-eg-h2').textContent = v.egH2; el('t-pris-h2').textContent = v.prisH2;
         el('egenskaper').innerHTML = v.egenskaper.map(function (e) {
-            return '<div class="egenskap"><h3>' + trygg(e[0]) + '</h3><p>' + trygg(e[1]) + '</p></div>';
+            return '<div class="egenskap">' + ikon(e[2]) + '<h3>' + trygg(e[0]) + '</h3><p>' + trygg(e[1]) + '</p></div>';
         }).join('');
         el('steg').innerHTML = v.steg.map(function (s) {
             return '<li><h3>' + trygg(s[0]) + '</h3><p>' + trygg(s[1]) + '</p></li>';
@@ -349,6 +383,19 @@
             return '<div class="pris"><h3>' + trygg(p[0]) + '</h3><p class="pris__sum">' + trygg(p[1]) + '</p><p class="pris__enhet">' + trygg(p[2]) + '</p><ul>' +
                 p[3].map(function (x) { return '<li>' + trygg(x) + '</li>'; }).join('') + '</ul></div>';
         }).join('');
+        el('fordeler').innerHTML = v.fordeler.map(function (f) { return '<li>' + trygg(f) + '</li>'; }).join('');
+        if (v.historie) {
+            el('h-h2').textContent = v.historie.h2; el('h-tekst').textContent = v.historie.tekst;
+            el('h-punkter').innerHTML = v.historie.punkter.map(function (p) { return '<div><dt>' + trygg(p[0]) + '</dt><dd>' + trygg(p[1]) + '</dd></div>'; }).join('');
+            el('historie-hilsen').innerHTML = hilsenHTML(v.hilsener[0]).replace(/^<div class="hilsen">|<\/div>$/g, '');
+            el('sitat').textContent = v.sitat;
+            el('g-h2').textContent = v.gave.h2; el('g-tekst').textContent = v.gave.tekst;
+            [['bok', v.bilder.bok], ['ute', v.bilder.ute], ['tur', '']].forEach(function (b) {
+                const bilde = el('bilde-' + b[0]), kilde = 'bilder/' + tilstand.variant + '-' + b[0] + '.webp';
+                if (bilde.getAttribute('src') !== kilde) bilde.setAttribute('src', kilde);
+                bilde.alt = b[1];
+            });
+        }
         if (v.bok) {
             el('b-h2').textContent = v.bok.h2; el('b-ingress').textContent = v.bok.ingress;
             ['b-dato', 'b-tekst1', 'b-hvem1', 'b-dato2', 'b-tekst2', 'b-hvem2', 'b-tekst3', 'b-hvem3'].forEach(function (id, i) { el(id).textContent = v.bok.sider[i]; });
@@ -386,14 +433,14 @@
         r.addEventListener('change', function () { tilstand.stil = r.value; tilstand.stilValgt = true; tegnSkilt(); });
     });
     el('f-skiltnavn').addEventListener('input', function (e) { tilstand.navn[tilstand.variant] = e.target.value.trim(); tegnSkilt(); });
-    window.addEventListener('hashchange', fraAdresse);
+    window.addEventListener('hashchange', function () { fraAdresse(); if (VARIANTER[location.hash.slice(1)]) window.scrollTo(0, 0); });
 
     el('skjema').addEventListener('submit', function (e) {
         e.preventDefault();
         let ut = el('kvittering'), epost = el('f-epost').value.trim();
         ut.classList.add('vis');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(epost)) { ut.textContent = 'Skriv inn en gyldig e-postadresse.'; el('f-epost').focus(); return; }
-        let data = { bruk: tilstand.variant, stil: tilstand.stil, skiltnavn: el('f-skiltnavn').value.trim(), navn: el('f-navn').value.trim(), epost: epost, arbok: el('f-arbok').checked };
+        let data = { bruk: tilstand.variant, stil: tilstand.stil, skiltnavn: el('f-skiltnavn').value.trim(), navn: el('f-navn').value.trim(), epost: epost, gave: el('f-gave').checked, arbok: el('f-arbok').checked };
         if (!SKJEMA_ADRESSE) { ut.textContent = 'Testmodus: bestillingen er ikke sendt. Skjemaet virker, men er ikke koblet til noe mottak ennå.'; return; }
         ut.textContent = 'Sender ...';
         fetch(SKJEMA_ADRESSE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -402,5 +449,14 @@
     });
 
     settVariant(VARIANTER[location.hash.slice(1)] ? location.hash.slice(1) : 'hytte');
+
+    // Rolig innfasing når innholdet kommer til syne.
+    if ('IntersectionObserver' in window) {
+        document.documentElement.classList.add('vis-klar');
+        const vakt = new IntersectionObserver(function (treff) {
+            treff.forEach(function (t) { if (t.isIntersecting || t.boundingClientRect.top < 0) { t.target.classList.add('synlig'); vakt.unobserve(t.target); } });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+        document.querySelectorAll('[data-vis], .stemning').forEach(function (n) { vakt.observe(n); });
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(tegnSkilt);
 })();

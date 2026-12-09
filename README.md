@@ -1,13 +1,14 @@
-# jantommy.dev — Kvist test page
+# Takk for turen
 
-A landing page that tests demand for **Kvist** (working title): a laser-engraved
-wooden QR sign with a digital guestbook behind it. Nothing is sold yet, and the
-pre-order form runs in test mode.
+The landing page for **Takk for turen** (takkforturen.no, earlier working title
+Kvist): a laser-engraved wooden QR sign with a digital guestbook behind it.
+Nothing is sold yet, and the pre-order form runs in test mode.
 
 Two parts:
 
-- **Landing page** in `public/`: `index.html`, `styles.css`, `script.js`
-  (plus the separate Arendal Museum demo in `public/museum/`). No build step.
+- **Landing page** in `public/`: `index.html`, `styles.css`, `script.js` and
+  the photos in `public/bilder/` (plus the separate Arendal Museum demo in
+  `public/museum/`). No build step. The photos are AI-generated.
 - **The guestbook itself**: guest page, owner page and an API on Cloudflare
   Pages Functions, with greetings in D1 and photos in R2. See
   [The guestbook](#the-guestbook).
