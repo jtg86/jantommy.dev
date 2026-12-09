@@ -81,6 +81,7 @@ export function visSkilt(skilt) {
         navn: skilt.navn,
         godkjenning: !!skilt.godkjenning,
         gjestebok: !!skilt.gjestebok,
+        oppsatt: !!skilt.oppsatt,
         info: lesInfo(skilt)
     };
 }

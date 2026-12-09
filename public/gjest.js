@@ -109,9 +109,10 @@
         const skilt = data.skilt;
         const type = TYPER[skilt.type];
         document.documentElement.dataset.type = skilt.type;
-        document.title = skilt.navn + ' · ' + type.merke;
+        document.title = skilt.navn ? skilt.navn + ' · ' + type.merke : type.merke;
         $('merke').textContent = type.merke;
-        $('navn').textContent = skilt.navn;
+        $('merke').hidden = !skilt.navn;
+        $('navn').textContent = skilt.navn || type.merke;
         if (skilt.info.velkomst) {
             $('velkomst').textContent = skilt.info.velkomst;
             $('velkomst').hidden = false;

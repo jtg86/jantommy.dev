@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Young+Serif&display=swap">
-    <link rel="stylesheet" href="/bok.css?v=2">
+    <link rel="stylesheet" href="/bok.css?v=3">
 </head>
 <body>
     <header class="topp">
@@ -21,6 +21,26 @@
 
     <main>
         <p class="melding" id="melding" role="status">Henter siden ...</p>
+
+        <form class="kort" id="oppsett" hidden novalidate>
+            <h2>Velkommen til skiltet ditt</h2>
+            <p class="hjelp" id="o-tekst"></p>
+            <label class="felt">
+                <span><span id="o-navn-tekst">Navn på stedet</span> <small>(valgfritt)</small></span>
+                <input type="text" id="o-navn" maxlength="60">
+            </label>
+            <label class="felt">
+                <span>Velkomsttekst til gjestene <small>(valgfritt)</small></span>
+                <textarea id="o-velkomst" maxlength="1500"></textarea>
+            </label>
+            <label class="kryss" id="o-godkjenning-rad">
+                <input type="checkbox" id="o-godkjenning">
+                <span>Jeg vil godkjenne hilsener først<small>Nye hilsener vises ikke før du har godkjent dem her.</small></span>
+            </label>
+            <p class="varsel feil" id="o-feil" role="alert" hidden></p>
+            <button type="submit" class="knapp bred" id="o-ferdig">Ferdig</button>
+            <p class="hjelp etter">Alt kan endres senere. Adressen til denne siden er nøkkelen din, så legg den til på hjemskjermen og ta vare på eierkortet.</p>
+        </form>
 
         <div id="innhold" hidden>
             <nav class="faner" aria-label="Deler av eiersiden">
@@ -43,8 +63,8 @@
             <section id="fane-innstillinger" hidden>
                 <form id="innstillinger" novalidate>
                     <label class="felt">
-                        <span>Navn på stedet</span>
-                        <input type="text" id="i-navn" maxlength="60" required>
+                        <span>Navn på stedet <small>(valgfritt)</small></span>
+                        <input type="text" id="i-navn" maxlength="60">
                     </label>
                     <label class="felt">
                         <span>Velkomsttekst <small>(valgfritt)</small></span>
@@ -94,6 +114,6 @@
     </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/eier.js?v=1"></script>
+    <script src="/eier.js?v=2"></script>
 </body>
 </html>

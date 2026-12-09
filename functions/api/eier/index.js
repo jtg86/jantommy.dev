@@ -54,9 +54,10 @@ export async function onRequestPatch({ request, env }) {
     if (!inn || typeof inn !== 'object') return feil(400, 'Kunne ikke lese endringen.');
 
     const navn = 'navn' in inn ? rens(inn.navn) : skilt.navn;
-    if (!navn || navn.length > GRENSER.navn) return feil(400, 'Skriv et navn på inntil ' + GRENSER.navn + ' tegn.');
+    if (navn.length > GRENSER.navn) return feil(400, 'Navnet kan ha inntil ' + GRENSER.navn + ' tegn.');
     const godkjenning = 'godkjenning' in inn ? (inn.godkjenning ? 1 : 0) : skilt.godkjenning;
     const gjestebok = 'gjestebok' in inn ? (inn.gjestebok ? 1 : 0) : skilt.gjestebok;
+    const oppsatt = inn.oppsatt === true ? 1 : skilt.oppsatt;
 
     let info = lesInfo(skilt);
     if (inn.info && typeof inn.info === 'object') {
@@ -68,8 +69,8 @@ export async function onRequestPatch({ request, env }) {
     }
 
     const rad = await env.DB.prepare(
-        'UPDATE skilt SET navn = ?, godkjenning = ?, gjestebok = ?, info = ? WHERE id = ? RETURNING *'
-    ).bind(navn, godkjenning, gjestebok, JSON.stringify(info), skilt.id).first();
+        'UPDATE skilt SET navn = ?, godkjenning = ?, gjestebok = ?, oppsatt = ?, info = ? WHERE id = ? RETURNING *'
+    ).bind(navn, godkjenning, gjestebok, oppsatt, JSON.stringify(info), skilt.id).first();
 
     return json({ skilt: visSkilt(rad) });
 }

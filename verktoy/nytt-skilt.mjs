@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Oppretter et skilt: skiltkode til QR-koden på skiltet, og eiernøkkel til eierkortet.
-// Bruk: npm run skilt -- --type hytte --navn "Fjellro" [--lokal | --prod] [--domene https://eksempel.no]
+// Bruk: npm run skilt -- --type hytte [--navn "Fjellro"] [--lokal | --prod] [--domene https://eksempel.no]
+// Uten --navn velger eieren navnet selv ved første skann av eierkortet, for eksempel når skiltet er en gave.
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { parseArgs } from 'node:util';
@@ -8,7 +9,7 @@ import { parseArgs } from 'node:util';
 const { values: valg } = parseArgs({
     options: {
         type: { type: 'string' },
-        navn: { type: 'string' },
+        navn: { type: 'string', default: '' },
         domene: { type: 'string', default: 'https://jantommy.dev' },
         godkjenning: { type: 'boolean', default: false },
         lokal: { type: 'boolean', default: false },
@@ -16,8 +17,8 @@ const { values: valg } = parseArgs({
     }
 });
 
-if (!['hytte', 'bat', 'utleie'].includes(valg.type) || !valg.navn || valg.navn.length > 60) {
-    console.error('Bruk: npm run skilt -- --type hytte|bat|utleie --navn "Navn på skiltet" [--godkjenning] [--lokal | --prod] [--domene https://...]');
+if (!['hytte', 'bat', 'utleie'].includes(valg.type) || valg.navn.length > 60) {
+    console.error('Bruk: npm run skilt -- --type hytte|bat|utleie [--navn "Navn på skiltet"] [--godkjenning] [--lokal | --prod] [--domene https://...]');
     process.exit(1);
 }
 

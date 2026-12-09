@@ -55,7 +55,9 @@ Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
 ```bash
 npm run skilt -- --type hytte --navn "Fjellro" --lokal
 ```
-`--type` is `hytte`, `bat` or `utleie`. `--lokal` saves to the local database,
+`--type` is `hytte`, `bat` or `utleie`. `--navn` is optional: leave it out when
+the sign is a gift, and the owner names it in the short setup that the owner
+page shows on the first visit (`oppsatt` in the `skilt` table). `--lokal` saves to the local database,
 `--prod` to the real one, and `--godkjenning` makes new greetings wait for the
 owner. The owner key is printed once and only its SHA-256 hash is stored, so
 a lost owner card means making a new key by hand.

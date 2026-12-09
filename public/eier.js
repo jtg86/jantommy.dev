@@ -10,6 +10,12 @@
         skjult: 'Ingen skjulte hilsener.'
     };
 
+    const TYPER = {
+        hytte: { tittel: 'Hytteboka', navn: 'Navn på hytta', eksempel: 'Fjellro', tekst: 'Gjestene skanner skiltet og skriver i hytteboka. Denne siden er bare din: her leser du hilsenene og bestemmer hvordan boka skal virke.' },
+        bat: { tittel: 'Loggboka', navn: 'Navn på båten', eksempel: 'Havblikk', tekst: 'Mannskap og gjester skanner skiltet og skriver i loggboka. Denne siden er bare din: her leser du hilsenene og bestemmer hvordan boka skal virke.' },
+        utleie: { tittel: 'Utleieskiltet', navn: 'Navn på stedet', eksempel: 'Bryggekanten 4', tekst: 'Gjestene skanner skiltet og finner det de trenger under oppholdet. Denne siden er bare din: etter dette steget legger du inn innsjekk, wifi og guider.' }
+    };
+
     let skilt = null;
     let hilsener = [];
     let filter = 'alle';
@@ -212,8 +218,9 @@
 
     function tegnSkilt() {
         document.documentElement.dataset.type = skilt.type;
-        document.title = skilt.navn + ' · Eierside';
-        $('navn').textContent = skilt.navn;
+        const navn = skilt.navn || TYPER[skilt.type].tittel;
+        document.title = navn + ' · Eierside';
+        $('navn').textContent = navn;
         const adresse = location.origin + '/s/' + skilt.kode;
         $('lenke').textContent = adresse;
         $('apne').href = adresse;
@@ -245,16 +252,61 @@
         tegnListe();
         fyllInnstillinger();
         $('melding').hidden = true;
-        $('innhold').hidden = false;
+        if (skilt.oppsatt) {
+            $('innhold').hidden = false;
+        } else {
+            visOppsett();
+        }
     }
 
-    document.querySelectorAll('.faner button').forEach((fane) => {
-        fane.addEventListener('click', () => {
-            document.querySelectorAll('.faner button').forEach((b) => {
-                b.setAttribute('aria-pressed', String(b === fane));
-                $('fane-' + b.dataset.fane).hidden = b !== fane;
-            });
+    function visOppsett() {
+        const type = TYPER[skilt.type];
+        $('o-tekst').textContent = type.tekst;
+        $('o-navn-tekst').textContent = type.navn;
+        $('o-navn').placeholder = type.eksempel;
+        $('o-navn').value = skilt.navn;
+        $('o-velkomst').value = skilt.info.velkomst || '';
+        $('o-godkjenning').checked = skilt.godkjenning;
+        $('o-godkjenning-rad').hidden = !skilt.gjestebok;
+        $('teller').hidden = true;
+        $('oppsett').hidden = false;
+    }
+
+    function visFane(navn) {
+        document.querySelectorAll('.faner button').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.fane === navn));
+            $('fane-' + b.dataset.fane).hidden = b.dataset.fane !== navn;
         });
+    }
+
+    $('oppsett').addEventListener('submit', async (hendelse) => {
+        hendelse.preventDefault();
+        $('o-ferdig').disabled = true;
+        $('o-feil').hidden = true;
+        try {
+            skilt = (await api('/api/eier', 'PATCH', {
+                navn: $('o-navn').value,
+                godkjenning: $('o-godkjenning').checked,
+                oppsatt: true,
+                info: Object.assign({}, skilt.info, { velkomst: $('o-velkomst').value })
+            })).skilt;
+        } catch (e) {
+            $('o-feil').textContent = e.message;
+            $('o-feil').hidden = false;
+            $('o-ferdig').disabled = false;
+            return;
+        }
+        tegnSkilt();
+        tegnListe();
+        fyllInnstillinger();
+        $('oppsett').hidden = true;
+        $('innhold').hidden = false;
+        visFane(skilt.type === 'utleie' ? 'innstillinger' : 'hilsener');
+        window.scrollTo(0, 0);
+    });
+
+    document.querySelectorAll('.faner button').forEach((fane) => {
+        fane.addEventListener('click', () => visFane(fane.dataset.fane));
     });
 
     $('filter').addEventListener('click', (hendelse) => {
