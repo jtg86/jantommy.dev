@@ -1,6 +1,6 @@
-// Det verktoy/arbok.mjs og verktoy/bestilling.mjs har felles: databasen og bildene via wrangler,
-// skriftene og Gelatos mal.
+// Det verktøyene har felles: databasen og bildene via wrangler, nye skilt, skriftene og Gelatos mal.
 import { execFileSync } from 'node:child_process';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -42,6 +42,19 @@ function wranglerFeil(feil) {
         tekst += '\nDatabasen mangler en migrering. Kjør npm run db:prod (eller db:lokal) først.';
     }
     return tekst;
+}
+
+// Et nytt skilt: koden til QR-koden, den hemmelige nøkkelen til eierkortet og SQL-en som lagrer skiltet.
+export function nyttSkilt(type, navn) {
+    // Uten tegn som er lette å forveksle (0/o, 1/l/i).
+    const TEGN = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const kode = Array.from({ length: 8 }, () => TEGN[randomInt(TEGN.length)]).join('');
+    const nokkel = randomBytes(32).toString('base64url');
+    const hash = createHash('sha256').update(nokkel).digest('hex');
+    const tekst = (s) => "'" + s.replace(/'/g, "''") + "'";
+    const sql = 'INSERT INTO skilt (kode, eier_hash, type, navn, gjestebok) VALUES ('
+        + [tekst(kode), tekst(hash), tekst(type), tekst(navn), type === 'utleie' ? 0 : 1].join(', ') + ');';
+    return { kode, nokkel, sql };
 }
 
 // prod = true bruker den ekte databasen og bøtta, ellers de lokale.

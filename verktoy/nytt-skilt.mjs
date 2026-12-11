@@ -3,8 +3,8 @@
 // Bruk: npm run skilt -- --type hytte [--navn "Fjellro"] [--lokal | --prod] [--domene https://eksempel.no]
 // Uten --navn velger eieren navnet selv ved første skann av eierkortet, for eksempel når skiltet er en gave.
 import { execFileSync } from 'node:child_process';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { parseArgs } from 'node:util';
+import { nyttSkilt } from './felles.mjs';
 
 const { values: valg } = parseArgs({
     options: {
@@ -21,15 +21,7 @@ if (!['hytte', 'bat', 'utleie'].includes(valg.type) || valg.navn.length > 60) {
     process.exit(1);
 }
 
-// Uten tegn som er lette å forveksle (0/o, 1/l/i).
-const TEGN = 'abcdefghjkmnpqrstuvwxyz23456789';
-const kode = Array.from({ length: 8 }, () => TEGN[randomInt(TEGN.length)]).join('');
-const nokkel = randomBytes(32).toString('base64url');
-const hash = createHash('sha256').update(nokkel).digest('hex');
-const tekst = (s) => "'" + s.replace(/'/g, "''") + "'";
-
-const sql = 'INSERT INTO skilt (kode, eier_hash, type, navn, gjestebok) VALUES ('
-    + [tekst(kode), tekst(hash), tekst(valg.type), tekst(valg.navn), valg.type === 'utleie' ? 0 : 1].join(', ') + ');';
+const { kode, nokkel, sql } = nyttSkilt(valg.type, valg.navn);
 
 if (valg.lokal || valg.prod) {
     execFileSync('npx', ['wrangler', 'd1', 'execute', 'kvist', valg.prod ? '--remote' : '--local', '--yes', '--command', sql], { stdio: ['ignore', 'ignore', 'inherit'] });

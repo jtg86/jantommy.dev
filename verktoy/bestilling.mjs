@@ -7,7 +7,7 @@
 //       setter status, og kunden får e-post om sendt_til_trykk og sendt (ikke med --stille)
 //   npm run bestilling -- --testskilt <skiltkode> [--av] [--prod]
 //       lar skiltet bestille med testbetaling, så du kan prøve hele flyten
-//   npm run bestilling -- --forhand [--prod]              forhåndsbestillinger av skiltet
+//   npm run bestilling -- --forhand [--prod]              forhåndsbestillinger av skiltet, og skiltet som er laget til hver
 //   npm run bestilling -- --paminn 2026 [--send] [--prod]
 //       eiere som har bedt om e-post når årboka kan bestilles; --send sender den
 // E-post bruker EPOST_TOKEN, EPOST_KONTO, EPOST_TIL_MEG og EPOST_TIL_ALLE fra miljøet eller .dev.vars.
@@ -84,7 +84,7 @@ async function settStatus() {
 }
 
 function forhand() {
-    const rader = kilde.d1('SELECT * FROM forhandsbestilling ORDER BY id DESC LIMIT 500');
+    const rader = kilde.d1('SELECT f.*, s.kode FROM forhandsbestilling f LEFT JOIN skilt s ON s.id = f.skilt_id ORDER BY f.id DESC LIMIT 500');
     if (!rader.length) {
         console.log('Ingen forhåndsbestillinger i ' + kilde.navn + '.');
         return;
@@ -93,9 +93,11 @@ function forhand() {
     for (const f of rader) {
         console.log('#' + f.id + '  ' + dato(f.opprettet) + '  ' + BRUK[f.bruk] + ', ' + f.stil + (f.skiltnavn ? ', «' + f.skiltnavn + '»' : '')
             + ', ' + skiltfarger(f) + (f.fot ? ', med fot' : '')
-            + '  ' + (f.navn || '(uten navn)') + ' <' + f.epost + '>' + (f.gave ? '  gave' : '') + (f.arbok ? '  vil ha årbok' : ''));
+            + '  ' + (f.navn || '(uten navn)') + ' <' + f.epost + '>' + (f.gave ? '  gave' : '') + (f.arbok ? '  vil ha årbok' : '')
+            + '  ' + (f.kode ? 'skilt ' + f.kode : 'ikke laget'));
     }
-    console.log('\n' + rader.length + (rader.length === 1 ? ' forhåndsbestilling.' : ' forhåndsbestillinger.'));
+    console.log('\n' + rader.length + (rader.length === 1 ? ' forhåndsbestilling.' : ' forhåndsbestillinger.')
+        + ' Lag skilt og printfiler: npm run skilt3d -- --forhand <nummer> ' + (valg.prod ? '--prod' : '--lokal'));
 }
 
 async function paminn() {

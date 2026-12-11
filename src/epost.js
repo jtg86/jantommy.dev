@@ -82,6 +82,7 @@ export function forhandTilMeg(f) {
             'Gave: ' + (f.gave ? 'ja' : 'nei'),
             'Vil ha tilbud om årboka: ' + (f.arbok ? 'ja' : 'nei'),
             '',
+            'Lag skilt og printfiler: npm run skilt3d -- --forhand ' + f.id + ' --prod',
             'Alle forhåndsbestillinger: npm run bestilling -- --forhand --prod'
         )
     };

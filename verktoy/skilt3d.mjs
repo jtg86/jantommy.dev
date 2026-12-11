@@ -2,6 +2,8 @@
 // Lager printfiler (3MF) til et skilt: plate, hevet lag og fot, med den ekte QR-koden.
 // Bruk: npm run skilt3d -- --kode <skiltkode> --type hytte|bat|utleie [--stil norsk|moderne] [--navn "Fjellro"]
 //           [--lys krem] [--mork rod] [--fot] [--stl] [--bredde 150] [--plate 3] [--hevet 0.8] [--ut mappe]
+// Eller rett fra en forhåndsbestilling: npm run skilt3d -- --forhand <nummer> --lokal | --prod
+//           Valgene hentes fra bestillingen. Første gang opprettes skiltet, og eierkortet vises.
 // Tegningen kommer fra public/skilt.js, den samme som forsiden bruker. Den gjengis i en nettleser som er
 // installert (Chrome, Brave eller Edge; NETTLESER i miljøet velger en annen), og omrisset blir til modellen.
 // Filene havner i utskrift/skilt-<kode>/, sammen med se-modellen.html som viser dem i nettleseren (verktoy/vis3mf.html
@@ -46,6 +48,9 @@ const { values: valg } = parseArgs({
         mork: { type: 'string' },
         fot: { type: 'boolean', default: false },
         stl: { type: 'boolean', default: false },
+        forhand: { type: 'string' },
+        lokal: { type: 'boolean', default: false },
+        prod: { type: 'boolean', default: false },
         bredde: { type: 'string', default: '150' },
         plate: { type: 'string', default: '3' },
         hevet: { type: 'string', default: '0.8' },
@@ -524,6 +529,25 @@ function fot(spor, leppe) {
 
 // ---------- Kjøringen ----------
 
+// Med --forhand kommer valgene fra forhåndsbestillingen. Har den ikke noe skilt ennå, lages koden her,
+// og skiltet lagres først når modellen er ferdig, rett før filene skrives.
+let ordre = null, eierkort = null;
+if (valg.forhand !== undefined) {
+    if (!/^\d{1,9}$/.test(valg.forhand) || valg.prod === valg.lokal) stopp('Bruk: npm run skilt3d -- --forhand <nummer> --lokal | --prod [--stl] [--bredde 150] [--plate 3] [--hevet 0.8]');
+    const { nyttSkilt, sky } = await import('./felles.mjs');
+    const kilde = sky(valg.prod), nr = Number(valg.forhand);
+    const [rad] = kilde.d1('SELECT f.*, s.kode FROM forhandsbestilling f LEFT JOIN skilt s ON s.id = f.skilt_id WHERE f.id = ' + nr);
+    if (!rad) stopp('Fant ikke forhåndsbestilling ' + nr + ' i ' + kilde.navn + '.');
+    ordre = { nr, kilde, nytt: rad.kode ? null : nyttSkilt(rad.bruk, rad.skiltnavn) };
+    Object.assign(valg, { kode: rad.kode || ordre.nytt.kode, type: rad.bruk, stil: rad.stil, navn: rad.skiltnavn, lys: rad.lys || undefined, mork: rad.mork || undefined, fot: rad.fot === 1 });
+    // Nøkkelen kan ikke hentes fram igjen, så eierkortet vises til slutt også om noe går galt etter at skiltet er lagret.
+    process.on('exit', () => {
+        if (!eierkort) return;
+        console.log('\nSkiltet er lagret i ' + kilde.navn + ' og koblet til forhåndsbestilling ' + nr + '.');
+        console.log('Eierkort (hemmelig, vises bare nå): ' + eierkort);
+    });
+}
+
 const type = TYPER[valg.type];
 if (!type || !['norsk', 'moderne'].includes(valg.stil) || !/^[a-z0-9]{4,20}$/.test(valg.kode || '') || valg.navn.length > 22) {
     stopp('Bruk: npm run skilt3d -- --kode <skiltkode> --type hytte|bat|utleie [--stil norsk|moderne] [--navn "inntil 22 tegn"]\n' +
@@ -563,6 +587,13 @@ try {
     trekkOpp(samlet, plate, 0, tykk);
     trekkOpp(samlet, hevet, tykk - 0.05, tykk + opp);
 
+    const side = readFileSync(join(ROT, 'verktoy/vis3mf.html'), 'utf8').split('<script id="filer-data" type="application/json">[]</script>');
+    if (side.length !== 2) stopp('Fant ikke plassen til filene i verktoy/vis3mf.html.');
+    if (ordre && ordre.nytt) {
+        ordre.kilde.d1(ordre.nytt.sql + " UPDATE forhandsbestilling SET skilt_id = (SELECT id FROM skilt WHERE kode = '" + valg.kode + "') WHERE id = " + ordre.nr + ' AND skilt_id IS NULL;');
+        eierkort = valg.domene + '/eier#' + ordre.nytt.nokkel;
+    }
+
     mkdirSync(mappe, { recursive: true });
     const stl = [['skilt.stl', samlet], ['plate.stl', plateNett], ['hevet.stl', hevetNett]];
     // Leppa foran på foten skal ikke dekke noe hevet, så den holder seg under det nederste på tegningen.
@@ -587,8 +618,6 @@ try {
     if (fotInfo) filer.push(['fot.3mf', skriv3mf(join(mappe, 'fot.3mf'), 'Fot til skilt ' + valg.kode, [['Fot', fotInfo.nett, farger[1]]])]);
     // Siden viser de samme bytene som ligger i 3MF-filene.
     const lagt = JSON.stringify(filer.map(([navn]) => ({ navn, data: readFileSync(join(mappe, navn)).toString('base64') })));
-    const side = readFileSync(join(ROT, 'verktoy/vis3mf.html'), 'utf8').split('<script id="filer-data" type="application/json">[]</script>');
-    if (side.length !== 2) stopp('Fant ikke plassen til filene i verktoy/vis3mf.html.');
     writeFileSync(join(mappe, 'se-modellen.html'), side[0] + '<script id="filer-data" type="application/json">' + lagt + '</script>' + side[1]);
     if (valg.stl) stl.forEach(([navn, nett]) => filer.push([navn, skrivStl(join(mappe, navn), nett)]));
 
@@ -596,6 +625,7 @@ try {
     writeFileSync(join(mappe, 'LES-MEG.txt'), [
         'Skilt ' + valg.kode + ': ' + valg.type + ', ' + form + (valg.navn.trim() ? ', «' + valg.navn.trim() + '»' : ', uten navn'),
         'Koden går til ' + adresse,
+        ordre ? 'Forhåndsbestilling ' + ordre.nr : null,
         '',
         'Mål: ' + komma(bredde, 0) + ' x ' + komma(hoydeMm, 0) + ' mm. Platen er ' + komma(tykk) + ' mm, og kode, tekst og pynt ligger ' + komma(opp) + ' mm oppå.',
         'Platen: ' + farger[0][0].toLowerCase() + '. Det hevede: ' + farger[1][0].toLowerCase() + '.',
@@ -623,6 +653,7 @@ try {
     if (avvik > 1e-6 || apne) console.log('ADVARSEL: modellen er ikke helt tett (' + apne + ' åpne kanter, avvik ' + avvik.toFixed(6) + '). Se over den i sliceren.');
     else console.log('Modellen er tett: ingen åpne kanter.');
     console.log('Filene ligger i ' + relative(process.cwd(), mappe) + '. Se LES-MEG.txt der.');
+    if (ordre && !ordre.nytt) console.log('Forhåndsbestilling ' + ordre.nr + ' hadde alt dette skiltet, så det er ikke laget noe nytt skilt eller eierkort.');
 } finally {
     rmSync(arbeid, { recursive: true, force: true });
 }

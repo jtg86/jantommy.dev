@@ -74,6 +74,19 @@ mm (150, 3 and 0.8), and `--stl` also writes the models as STL. The tool checks
 that every model is closed and warns if not. The files hold a code that scans,
 so keep them out of `public/`.
 
+To go straight from a pre-order, pass its number instead (the email about the
+pre-order has the command, and `npm run bestilling -- --forhand --prod` lists
+them):
+
+```bash
+npm run skilt3d -- --forhand 2 --prod
+```
+
+It takes type, style, name, colours and foot from the pre-order. The first
+time it also creates the sign, stores which sign belongs to the pre-order and
+shows the owner card link. That link is secret and is shown only then, so keep
+it for the customer. Running it again makes the same files for the same sign.
+
 `verktoy/vis3mf.html` is the viewer on its own: open it in a browser and drop
 any 3MF file on it. `se-modellen.html` is that page with the sign's files
 embedded.
