@@ -84,8 +84,8 @@ npm run skilt3d -- --forhand 2 --prod
 
 It takes type, style, name, colours and foot from the pre-order. The first
 time it also creates the sign, stores which sign belongs to the pre-order and
-shows the owner card link. That link is secret and is shown only then, so keep
-it for the customer. Running it again makes the same files for the same sign.
+shows the owner card link. Running it again makes the same files for the same
+sign.
 
 `verktoy/vis3mf.html` is the viewer on its own: open it in a browser and drop
 any 3MF file on it. `se-modellen.html` is that page with the sign's files
@@ -105,8 +105,13 @@ npm run skilt -- --type hytte --navn "Fjellro" --lokal
 `--type` is `hytte`, `bat` or `utleie`. `--navn` is optional: leave it out when
 the sign is a gift, and the owner names it in the short setup that the owner
 page shows on the first visit (`oppsatt` in the `skilt` table). `--lokal` saves to the local database,
-`--prod` to the real one. The owner key is printed once and only its SHA-256 hash is stored, so
-a lost owner card means making a new key by hand.
+`--prod` to the real one. Only the SHA-256 hash of the owner key is stored in the
+database, so the owner card link cannot be made again. Both `npm run skilt` and
+`npm run skilt3d -- --forhand` therefore print it and also save it in
+`eierkort.lokal.txt` in the project folder: one line per sign, secret, readable
+only by you and not in git, so keep a copy somewhere safe. To save the link of
+a sign made earlier, run `npm run skilt -- --husk "<owner card link>" --prod`;
+it checks the link against the database first.
 
 How it fits together:
 

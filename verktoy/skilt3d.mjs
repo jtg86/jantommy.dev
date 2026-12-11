@@ -3,7 +3,8 @@
 // Bruk: npm run skilt3d -- --kode <skiltkode> --type hytte|bat|utleie [--stil norsk|moderne] [--navn "Fjellro"]
 //           [--lys krem] [--mork rod] [--fot] [--stl] [--bredde 150] [--plate 3] [--hevet 0.8] [--ut mappe]
 // Eller rett fra en forhåndsbestilling: npm run skilt3d -- --forhand <nummer> --lokal | --prod
-//           Valgene hentes fra bestillingen. Første gang opprettes skiltet, og eierkortet vises.
+//           Valgene hentes fra bestillingen. Første gang opprettes skiltet, og eierkortet vises og lagres
+//           i eierkort.lokal.txt (hemmelig, ikke i git).
 // Tegningen kommer fra public/skilt.js, den samme som forsiden bruker. Den gjengis i en nettleser som er
 // installert (Chrome, Brave eller Edge; NETTLESER i miljøet velger en annen), og omrisset blir til modellen.
 // Filene havner i utskrift/skilt-<kode>/, sammen med se-modellen.html som viser dem i nettleseren (verktoy/vis3mf.html
@@ -531,20 +532,21 @@ function fot(spor, leppe) {
 
 // Med --forhand kommer valgene fra forhåndsbestillingen. Har den ikke noe skilt ennå, lages koden her,
 // og skiltet lagres først når modellen er ferdig, rett før filene skrives.
-let ordre = null, eierkort = null;
+let ordre = null, eierkort = null, lagret = false;
 if (valg.forhand !== undefined) {
     if (!/^\d{1,9}$/.test(valg.forhand) || valg.prod === valg.lokal) stopp('Bruk: npm run skilt3d -- --forhand <nummer> --lokal | --prod [--stl] [--bredde 150] [--plate 3] [--hevet 0.8]');
-    const { nyttSkilt, sky } = await import('./felles.mjs');
+    const { lagreEierkort, nyttSkilt, sky } = await import('./felles.mjs');
     const kilde = sky(valg.prod), nr = Number(valg.forhand);
     const [rad] = kilde.d1('SELECT f.*, s.kode FROM forhandsbestilling f LEFT JOIN skilt s ON s.id = f.skilt_id WHERE f.id = ' + nr);
     if (!rad) stopp('Fant ikke forhåndsbestilling ' + nr + ' i ' + kilde.navn + '.');
-    ordre = { nr, kilde, nytt: rad.kode ? null : nyttSkilt(rad.bruk, rad.skiltnavn) };
+    ordre = { nr, kilde, lagreEierkort, nytt: rad.kode ? null : nyttSkilt(rad.bruk, rad.skiltnavn) };
     Object.assign(valg, { kode: rad.kode || ordre.nytt.kode, type: rad.bruk, stil: rad.stil, navn: rad.skiltnavn, lys: rad.lys || undefined, mork: rad.mork || undefined, fot: rad.fot === 1 });
-    // Nøkkelen kan ikke hentes fram igjen, så eierkortet vises til slutt også om noe går galt etter at skiltet er lagret.
+    // Nøkkelen kan ikke lages på nytt, så eierkortet vises til slutt også om noe går galt etter at skiltet er lagret.
     process.on('exit', () => {
         if (!eierkort) return;
         console.log('\nSkiltet er lagret i ' + kilde.navn + ' og koblet til forhåndsbestilling ' + nr + '.');
-        console.log('Eierkort (hemmelig, vises bare nå): ' + eierkort);
+        console.log('Eierkort (hemmelig): ' + eierkort);
+        console.log(lagret ? 'Eierkortet er også lagret i eierkort.lokal.txt.' : 'ADVARSEL: Eierkortet ble ikke lagret i eierkort.lokal.txt. Ta vare på lenken nå.');
     });
 }
 
@@ -592,6 +594,12 @@ try {
     if (ordre && ordre.nytt) {
         ordre.kilde.d1(ordre.nytt.sql + " UPDATE forhandsbestilling SET skilt_id = (SELECT id FROM skilt WHERE kode = '" + valg.kode + "') WHERE id = " + ordre.nr + ' AND skilt_id IS NULL;');
         eierkort = valg.domene + '/eier#' + ordre.nytt.nokkel;
+        try {
+            ordre.lagreEierkort({ kode: valg.kode, type: valg.type, navn: valg.navn.trim(), lenke: eierkort, hvor: valg.prod ? 'prod' : 'lokal', forhand: ordre.nr });
+            lagret = true;
+        } catch (feil) {
+            console.error('Kunne ikke skrive eierkort.lokal.txt: ' + feil.message);
+        }
     }
 
     mkdirSync(mappe, { recursive: true });
