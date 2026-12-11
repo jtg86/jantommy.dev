@@ -453,8 +453,6 @@ fieldset.felt { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bunn__lenker { display: grid; gap: 10px; align-content: start; }
 .bunn__lenker a { text-decoration: none; }
 .bunn__lenker a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.bunn__merknad { margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13.5px; color: #a89c8e; }
-
 /* Rolig innfasing når innholdet kommer til syne. Uten skript er alt synlig. */
 .vis-klar [data-vis]:not([data-vis="barn"]) { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
 .vis-klar [data-vis].synlig { opacity: 1; transform: none; }
