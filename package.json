@@ -15,6 +15,7 @@
         "bilag": "node verktoy/bilag.mjs",
         "regnskap": "node verktoy/regnskap.mjs",
         "sider": "node verktoy/sider.mjs",
+        "video": "node verktoy/video.mjs",
         "test": "node --test tests/*.test.mjs"
     },
     "devDependencies": {

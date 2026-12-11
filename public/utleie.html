@@ -72,7 +72,7 @@
     ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 
@@ -195,7 +195,13 @@
                 <p class="merke">Slik virker det</p>
                 <h2>Tre steg, og ingenting å installere</h2>
             </div>
-            <ol class="steg" id="steg" data-vis="barn"></ol>
+            <div class="slik">
+                <figure class="film" data-vis>
+                    <video id="film" src="film/utleie.mp4" poster="bilder/utleie-film.jpg" width="864" height="1080" controls muted loop playsinline preload="none" aria-label="Film som viser hvordan gjestemappa virker"></video>
+                    <figcaption>Et drøyt halvminutt uten lyd, filmet på de ekte sidene.</figcaption>
+                </figure>
+                <ol class="steg" id="steg" data-vis="barn"></ol>
+            </div>
         </div>
     </section>
 
@@ -434,6 +440,6 @@
 </footer>
 
 <script src="skilt.js?v=1"></script>
-<script src="script.js?v=16"></script>
+<script src="script.js?v=17"></script>
 </body>
 </html>

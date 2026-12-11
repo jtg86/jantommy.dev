@@ -16,6 +16,7 @@
             },
             type: 'Hyttebok', maal: '15 × 15 cm', feste: 'Oppheng',
             skilt: [{ form: 'norsk', navn: 'Norsk stil', tekst: 'Kremhvit plate med karveskurd i kanten og seksbladrose i hjørnene, i låverødt.' }, { form: 'moderne', navn: 'Moderne', tekst: 'Hvit plate med avrundede hjørner, en tynn linje og kode i kullsvart.' }],
+            film: 'Film som viser hvordan hytteboka virker',
             ord: 'HYTTEBOK', navn: 'Fjellro', navnLedetekst: 'Navn på skiltet (hyttenavnet)',
             merke: 'Digital hyttebok på et 3D-printet skilt',
             h1: 'Hytteboka som gjestene faktisk skriver i',
@@ -68,6 +69,7 @@
             },
             type: 'Loggbok', maal: '15 cm rundt eller 15 × 15 cm', feste: 'Tau eller skruer',
             skilt: [{ form: 'kuoye', navn: 'Kuøye', tekst: 'Rundt, kremhvitt skilt med tauverk i kanten, anker og kompassrose i marineblått.' }, { form: 'dekk', navn: 'Dekk', tekst: 'Marineblå plate med bølgelinjer og koden i et lyst felt, skrudd fast i fire hjørner.' }],
+            film: 'Film som viser hvordan loggboka virker',
             ord: 'LOGGBOK', navn: 'Havblikk', navnLedetekst: 'Navn på skiltet (båtnavnet)',
             merke: 'Digital loggbok på et 3D-printet skilt',
             h1: 'Loggboka som mannskapet fyller ut selv',
@@ -120,6 +122,7 @@
             },
             type: 'Gjestemappe', maal: '15 × 17 cm eller 15 × 20 cm', feste: 'Fot eller oppheng',
             skilt: [{ form: 'hus', navn: 'Hus', tekst: 'Formet som et lite, kremhvitt hus, med hjerte i gavlen og kode i skogsgrønt.' }, { form: 'staende', navn: 'Stående', tekst: 'Hvitt bordskilt med fot. Ikonene viser hva gjestene finner.' }],
+            film: 'Film som viser hvordan gjestemappa virker',
             ord: 'VELKOMMEN', navn: 'Bryggekanten 4', navnLedetekst: 'Navn på skiltet (stedet eller adressen)',
             merke: 'Digital gjestemappe på et 3D-printet skilt',
             h1: 'Svar på det gjestene spør om, før de spør',
@@ -260,6 +263,13 @@
             el('b-h2').textContent = v.bok.h2; el('b-ingress').textContent = v.bok.ingress;
             ['b-dato', 'b-tekst1', 'b-hvem1', 'b-dato2', 'b-tekst2', 'b-hvem2', 'b-tekst3', 'b-hvem3'].forEach(function (id, i) { el(id).textContent = v.bok.sider[i]; });
         }
+        const film = el('film'), filmKilde = 'film/' + tilstand.variant + '.mp4';
+        if (v.film && film.getAttribute('src') !== filmKilde) {
+            film.pause();
+            film.setAttribute('poster', 'bilder/' + tilstand.variant + '-film.jpg');
+            film.setAttribute('aria-label', v.film);
+            film.setAttribute('src', filmKilde);
+        }
         el('l-skiltnavn').textContent = v.navnLedetekst;
         ['norsk', 'moderne'].forEach((plass, i) => {
             el('st-' + plass + '-h').textContent = v.skilt[i].navn;
@@ -365,6 +375,12 @@
             treff.forEach(function (t) { if (t.isIntersecting || t.boundingClientRect.top < 0) { t.target.classList.add('synlig'); vakt.unobserve(t.target); } });
         }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
         document.querySelectorAll('[data-vis], .stemning').forEach(function (n) { vakt.observe(n); });
+    }
+    // Filmen spiller uten lyd mens den er på skjermen, men ikke for dem som har bedt om mindre bevegelse eller sparer data.
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) {
+        new IntersectionObserver(function (treff) {
+            treff.forEach(function (t) { if (t.isIntersecting) el('film').play().catch(function () {}); else el('film').pause(); });
+        }, { threshold: 0.6 }).observe(el('film'));
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(tegnSkilt);
 })();

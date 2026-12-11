@@ -131,6 +131,11 @@ function lagSide(mal, k, v) {
     html = settTekst(html, 't-maal', v.maal);
     html = settTekst(html, 't-feste', v.feste);
     html = settTekst(html, 'l-skiltnavn', v.navnLedetekst);
+    if (v.film) {
+        html = settAttr(html, 'film', 'src', `film/${k}.mp4`);
+        html = settAttr(html, 'film', 'poster', `bilder/${k}-film.jpg`);
+        html = settAttr(html, 'film', 'aria-label', v.film);
+    }
     html = settAttr(html, 'f-skiltnavn', 'value', v.navn);
 
     if (v.historie) {

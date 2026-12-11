@@ -39,6 +39,10 @@ One page with three front pages, each at its own address and chosen with the tab
 - The signs are drawn as SVG by the shapes in `TEGN` in `script.js`. Each variant
   has its own two: `norsk` and `moderne` (cabin), `kuoye` and `dekk` (boat),
   `hus` and `staende` (rental). The QR codes are real and point back to the page.
+- The film under «Slik virker det» (`public/film/<variant>.mp4`) is made by
+  `npm run video` while `npm run dev` is running. It films the real guest and
+  owner pages with a sign it makes in the local database, and needs ffmpeg and
+  Chrome, Edge or Brave. Make the films again when those pages change.
 - The phone in the hero is a small demo: write a greeting (cabin, boat) or
   open the guest info (rental).
 
