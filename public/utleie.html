@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="nb" data-variant="utleie">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital gjestemappe til utleieboligen | Takk for turen</title>
+<meta name="description" content="Et 3D-printet skilt med QR-kode til utleieboligen. Gjestene skanner koden og finner wifi, husregler, utsjekk og guider på sitt eget språk. Ingen app.">
+<meta name="robots" content="max-image-preview:large">
+<meta name="theme-color" content="#1e1510">
+<link rel="canonical" href="https://takkforturen.no/utleie">
+<meta property="og:site_name" content="Takk for turen">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Takk for turen: digital gjestemappe på et 3D-printet skilt">
+<meta property="og:description" content="Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på fire språk, bak koden på et 3D-printet skilt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://takkforturen.no/utleie">
+<meta property="og:image" content="https://takkforturen.no/bilder/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tømmerhytte i snøen i blåtimen, med lys i vinduene">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/bilder/ikon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/bilder/ikon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/bilder/ikon-180.png">
+<link rel="preload" href="fonter/young-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonter/instrument-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Organization",
+            "@id": "https://takkforturen.no/#foretak",
+            "name": "Takk for turen",
+            "url": "https://takkforturen.no/",
+            "logo": "https://takkforturen.no/bilder/ikon-512.png"
+        },
+        {
+            "@type": "WebSite",
+            "@id": "https://takkforturen.no/#nettsted",
+            "name": "Takk for turen",
+            "url": "https://takkforturen.no/",
+            "inLanguage": "nb-NO",
+            "publisher": {
+                "@id": "https://takkforturen.no/#foretak"
+            }
+        },
+        {
+            "@type": "Product",
+            "name": "Takk for turen-skilt med digital gjestemappe",
+            "description": "Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk, tysk eller nederlandsk, uten app og uten innlogging.",
+            "image": "https://takkforturen.no/bilder/deling.jpg",
+            "brand": {
+                "@type": "Brand",
+                "name": "Takk for turen"
+            },
+            "offers": {
+                "@type": "Offer",
+                "price": "549",
+                "priceCurrency": "NOK",
+                "availability": "https://schema.org/PreOrder",
+                "itemCondition": "https://schema.org/NewCondition",
+                "url": "https://takkforturen.no/utleie#bestill",
+                "seller": {
+                    "@id": "https://takkforturen.no/#foretak"
+                }
+            }
+        }
+    ]
+}
+</script>
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <pattern id="plast-lag" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2.4" height="1.2" fill="#fff" opacity=".1"/>
+            <rect y="1.2" width="2.4" height="1.2" fill="#000" opacity=".05"/>
+        </pattern>
+        <linearGradient id="plast-lys" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+            <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+        </linearGradient>
+        <linearGradient id="plast-kant" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".75"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+        </linearGradient>
+        <filter id="hevet" x="-4%" y="-4%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation=".9"/>
+            <feOffset dx="1.1" dy="1.8"/>
+            <feComponentTransfer result="skygge"><feFuncA type="linear" slope=".38"/></feComponentTransfer>
+            <feOffset in="SourceGraphic" dx=".55" dy=".9"/>
+            <feColorMatrix type="matrix" values=".58 0 0 0 0  0 .58 0 0 0  0 0 .58 0 0  0 0 0 1 0" result="side"/>
+            <feMerge><feMergeNode in="skygge"/><feMergeNode in="side"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+    </defs>
+</svg>
+
+<div class="vegg helt-vegg">
+    <div class="helt__bilde" aria-hidden="true"></div>
+    <div class="ramme">
+        <header class="topp">
+            <a class="logo" href="/" data-variant="hytte" aria-label="Takk for turen">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z" fill="currentColor"/>
+                </svg>
+                Takk for turen
+            </a>
+            <nav class="faner" aria-label="Velg bruk">
+                <a href="/" data-variant="hytte">Hytte</a>
+                <a href="/bat" data-variant="bat">Båt</a>
+                <a href="/utleie" data-variant="utleie" aria-current="page">Utleie</a>
+            </nav>
+            <a class="topp__bestill" href="#bestill">Forhåndsbestill</a>
+        </header>
+
+        <div class="helt">
+            <div class="helt__tekst">
+                <p class="merke" id="t-merke">Digital gjestemappe på et 3D-printet skilt</p>
+                <h1 id="t-h1">Svar på det gjestene spør om, før de spør</h1>
+                <p class="helt__ingress" id="t-ingress">Sett skiltet i gangen. Gjestene skanner koden og finner wifi, husregler, utsjekk og hvordan TV-en virker, på sitt eget språk. Du slipper meldingene sent på kvelden.</p>
+                <div class="helt__valg">
+                    <a class="knapp" href="#bestill">Forhåndsbestill skiltet</a>
+                    <span>549 kr + frakt. Du betaler ingenting nå.</span>
+                </div>
+                <ul class="fordeler" id="fordeler"></ul>
+            </div>
+            <div class="scene">
+                <div class="oppheng"><div class="skilt" data-skilt="valgt"></div></div>
+                <div class="mobil">
+                    <div class="mobil__skjerm">
+                        <div class="mobil__topp"><span id="m-type">Gjestemappe</span><b id="m-sted">Bryggekanten 4</b></div>
+                        <div class="mobil__innhold" id="m-innhold"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main>
+    <section class="bare-bok">
+        <div class="ramme historie">
+            <figure class="historie__bilde" data-vis>
+                <img id="bilde-bok" src="bilder/hytte-bok.webp" width="1200" height="800" alt="En gammel hyttebok med blanke sider på et bord med kaffe og vafler" loading="lazy">
+                <figcaption class="hilsen" id="historie-hilsen"></figcaption>
+            </figure>
+            <div class="historie__tekst" data-vis>
+                <div class="tittel">
+                    <p class="merke">Hvorfor</p>
+                    <h2 id="h-h2">Den gamle hytteboka ligger i skuffen</h2>
+                    <p id="h-tekst">Alle mener å skrive i den. Så skal bilen pakkes, ungene skal ha på votter, og boka blir liggende til neste gang. Mobilen har alle i lomma. Skiltet henger der gjestene går forbi, og en hilsen tar under et minutt.</p>
+                </div>
+                <dl class="punkter" id="h-punkter"></dl>
+            </div>
+        </div>
+    </section>
+
+    <section class="uten-topp">
+        <div class="ramme">
+            <div class="tittel" data-vis>
+                <p class="merke" id="t-eg-merke">Det du får</p>
+                <h2 id="t-eg-h2">Praktisk info, regler og guider på ett sted</h2>
+            </div>
+            <div class="egenskaper" id="egenskaper" data-vis="barn"></div>
+        </div>
+    </section>
+
+    <figure class="stemning bare-bok">
+        <img id="bilde-ute" src="bilder/hytte-ute.webp" width="1536" height="1024" alt="En tømmerhytte i snøen i blåtimen, med lys i vinduene og ski ved døra" loading="lazy">
+        <figcaption class="ramme">
+            <p id="sitat" data-vis>Det siste gjestene sier før de drar, er «takk for turen». Nå blir det stående.</p>
+        </figcaption>
+    </figure>
+
+    <section>
+        <div class="ramme">
+            <div class="tittel" data-vis>
+                <p class="merke">Slik virker det</p>
+                <h2>Tre steg, og ingenting å installere</h2>
+            </div>
+            <ol class="steg" id="steg" data-vis="barn"></ol>
+        </div>
+    </section>
+
+    <section class="uten-topp">
+        <div class="ramme">
+            <div class="tittel" data-vis>
+                <p class="merke">Skiltet</p>
+                <h2>3D-printet i to farger, i to stiler</h2>
+                <p>Koden, teksten og pynten printes i egen farge og ligger hevet på platen. Du velger stil, farger og hvilket navn som skal stå på skiltet.</p>
+            </div>
+            <div class="stiler" data-vis="barn">
+                <div class="stil">
+                    <div class="skilt" data-skilt="norsk"></div>
+                    <div class="stil__tekst">
+                        <h3 id="st-norsk-h">Hus</h3>
+                        <p id="st-norsk-p">Formet som et lite, kremhvitt hus, med hjerte i gavlen og kode i skogsgrønt.</p>
+                    </div>
+                </div>
+                <div class="stil">
+                    <div class="skilt" data-skilt="moderne"></div>
+                    <div class="stil__tekst">
+                        <h3 id="st-moderne-h">Stående</h3>
+                        <p id="st-moderne-p">Hvitt bordskilt med fot. Ikonene viser hva gjestene finner.</p>
+                    </div>
+                </div>
+            </div>
+            <ul class="fakta">
+                <li><b>Størrelse</b> <span id="t-maal">15 × 17 cm eller 15 × 20 cm</span></li>
+                <li><b>Dine farger</b> på plate og kode</li>
+                <li><b>Ditt navn</b> under koden</li>
+                <li><b id="t-feste">Fot eller oppheng</b> følger med</li>
+                <li class="bare-bok"><b>Fot</b> til hylla for 79 kr</li>
+                <li><b>Koden virker</b> med kameraet på alle mobiler</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="uten-topp">
+        <div class="ramme">
+            <div class="ekstra bare-bok" data-vis>
+                <div class="bok" aria-hidden="true">
+                    <div class="bok__side">
+                        <img class="bok__bilde" id="bilde-tur" src="bilder/hytte-tur.webp" width="800" height="533" alt="" loading="lazy">
+                        <p class="bok__dato" id="b-dato">Påsken 2026</p>
+                        <p id="b-tekst1">Fem dager med sol og skare. Ungene gikk til Storenut for første gang, og vi grillet pølser i snøhula på vei ned.</p>
+                        <p class="bok__hvem" id="b-hvem1">Familien Nordli</p>
+                    </div>
+                    <div class="bok__side">
+                        <p class="bok__dato" id="b-dato2">Vinterferien 2026</p>
+                        <p id="b-tekst2">Minus 18 på trappa og 24 inne. Peisen trekker best med spjeldet halvt åpent.</p>
+                        <p class="bok__hvem" id="b-hvem2">Ingrid og Tor</p>
+                        <p id="b-tekst3">Første tur over vannet etter at isen la seg. Tre røyer og en kald bestefar.</p>
+                        <p class="bok__hvem" id="b-hvem3">Bestefar og Jonas</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="tittel" style="margin-bottom:0">
+                        <p class="merke">Årboka</p>
+                        <h2 id="b-h2">Hele hytteåret, innbundet</h2>
+                        <p id="b-ingress">Når året er omme, blir hilsenene, bildene og turene satt sammen til en bok. Du blar gjennom, retter det du vil og bestiller bare hvis du vil ha den.</p>
+                    </div>
+                    <ul class="grenser">
+                        <li><span>Innbundet bok, inntil 40 sider</span><b>749 kr</b></li>
+                        <li><span>Rekker til rundt 80 hilsener med bilde</span><b>inkludert</b></li>
+                        <li><span>10 ekstra sider</span><b>99 kr</b></li>
+                        <li><span>Største bok</span><b>120 sider</b></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="ekstra bare-utleie">
+                <div class="tittel" style="margin-bottom:0">
+                    <p class="merke">Ferdige maler</p>
+                    <h2>Start med en mal, og bytt ut teksten</h2>
+                    <p>Hver guide er noen korte steg med bilde. Ta bilde av din egen fjernkontroll eller sikringsskap, så peker du på riktig knapp.</p>
+                </div>
+                <ul class="maler">
+                    <li>Wifi og nett</li><li>TV og lyd</li><li>Varmepumpe</li><li>Oppvaskmaskin</li><li>Vaskemaskin</li>
+                    <li>Peis og ved</li><li>Badstue og stamp</li><li>Søppel og kildesortering</li><li>Parkering og lading</li>
+                    <li>Husregler</li><li>Utsjekk</li><li>Hvis noe går galt</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="uten-topp bare-bok">
+        <div class="ramme">
+            <div class="gave" data-vis>
+                <svg class="gave__ikon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="20" width="34" height="22" rx="2"/><rect x="4" y="13" width="40" height="7" rx="2"/><path d="M24 13v29M24 13c-3-7-12-8-12-3 0 3 6 3 12 3zM24 13c3-7 12-8 12-3 0 3-6 3-12 3z"/>
+                </svg>
+                <div class="gave__tekst">
+                    <p class="merke">Gi det bort</p>
+                    <h2 id="g-h2">Gaven til den som har alt, og en hytte</h2>
+                    <p id="g-tekst">Har du fått låne en hytte i påsken, eller skal du på hyttebesøk? Skiltet er gaven til vertskapet som faktisk blir brukt. Du velger stil, og mottakeren setter opp resten selv ved å skanne koden. Skiltet kan ha navnet på hytta, eller stå uten navn hvis du ikke vet det.</p>
+                </div>
+                <a class="knapp" href="#bestill">Bestill som gave</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="uten-topp">
+        <div class="ramme">
+            <div class="tittel" data-vis>
+                <p class="merke">Priser</p>
+                <h2 id="t-pris-h2">Skiltet kjøper du en gang</h2>
+            </div>
+            <div class="priser" id="priser" data-vis="barn"></div>
+            <p class="forbehold">Prisene er foreløpige og kan bli justert før skiltet sendes ut. Frakt med Posten kommer i tillegg, rundt 80 kr med sporing.</p>
+        </div>
+    </section>
+</main>
+
+<div class="vegg bestill" id="bestill">
+    <div class="ramme bestill__rutenett">
+        <div>
+            <div class="oppheng"><div class="skilt" data-skilt="valgt"></div></div>
+        </div>
+        <form class="skjema" id="skjema" novalidate>
+            <h2>Forhåndsbestill skiltet</h2>
+            <p>Skiltene sendes ut før påske 2027. Du betaler ingenting nå, og får en e-post når ditt kan bestilles. Frakt med Posten, rundt 80 kr, kommer i tillegg.</p>
+
+            <fieldset class="felt">
+                <legend>Hvor skal det henge?</legend>
+                <div class="velg">
+                    <label><input type="radio" name="bruk" id="f-bruk-hytte" value="hytte"><span>Hytta</span></label>
+                    <label><input type="radio" name="bruk" id="f-bruk-bat" value="bat"><span>Båten</span></label>
+                    <label><input type="radio" name="bruk" id="f-bruk-utleie" value="utleie" checked><span>Utleieboligen</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="felt">
+                <legend>Stil</legend>
+                <div class="velg">
+                    <label><input type="radio" name="stil" id="f-stil-norsk" value="norsk"><span id="f-stil-norsk-tekst">Hus</span></label>
+                    <label><input type="radio" name="stil" id="f-stil-moderne" value="moderne" checked><span id="f-stil-moderne-tekst">Stående</span></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="felt">
+                <legend id="l-lys">Farge på platen</legend>
+                <div class="velg velg--farge" id="f-lys"></div>
+            </fieldset>
+
+            <fieldset class="felt">
+                <legend id="l-mork">Farge på kode og tekst</legend>
+                <div class="velg velg--farge" id="f-mork"></div>
+                <small>Koden er alltid mørk på lys bunn, så mobilen leser den lett.</small>
+            </fieldset>
+
+            <div class="felt">
+                <label for="f-skiltnavn" id="l-skiltnavn">Navn på skiltet (stedet eller adressen)</label>
+                <input type="text" id="f-skiltnavn" maxlength="22" value="Bryggekanten 4" autocomplete="off">
+                <small>Inntil 22 tegn. Se det på skiltet mens du skriver. Kan stå tomt.</small>
+            </div>
+
+            <div class="to">
+                <div class="felt">
+                    <label for="f-navn">Navnet ditt</label>
+                    <input type="text" id="f-navn" autocomplete="name">
+                </div>
+                <div class="felt">
+                    <label for="f-epost">E-post</label>
+                    <input type="email" id="f-epost" autocomplete="email">
+                </div>
+            </div>
+
+            <label class="kryss bare-bok" for="f-fot">
+                <input type="checkbox" id="f-fot">
+                <span>Legg til en fot, så skiltet kan stå på hylla (79 kr)</span>
+            </label>
+
+            <label class="kryss" for="f-gave">
+                <input type="checkbox" id="f-gave">
+                <span>Skiltet er en gave</span>
+            </label>
+
+            <label class="kryss bare-bok" for="f-arbok">
+                <input type="checkbox" id="f-arbok">
+                <span>Jeg vil gjerne ha tilbud om årboka også</span>
+            </label>
+
+            <div class="felle" aria-hidden="true">
+                <label for="f-nettside">Nettside</label>
+                <input type="text" id="f-nettside" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button class="knapp" type="submit">Forhåndsbestill skiltet</button>
+            <p class="kvittering" id="kvittering" role="status"></p>
+            <small style="color:var(--dempet)">E-posten brukes bare til å si fra når skiltet kan bestilles.</small>
+        </form>
+    </div>
+</div>
+
+<section>
+    <div class="ramme">
+        <div class="tittel" data-vis>
+            <p class="merke">Spørsmål og svar</p>
+            <h2>Det folk lurer på</h2>
+        </div>
+        <dl class="svar" data-vis>
+            <div><dt>Må gjestene laste ned en app?</dt><dd>Nei. Kameraet på mobilen åpner siden direkte, og ingen trenger å logge inn.</dd></div>
+            <div><dt>Hva med dårlig dekning?</dt><dd>Siden er lett og laget for svakt nett. Bildene krympes på mobilen før de sendes, så en hilsen går gjennom selv med en strek dekning.</dd></div>
+            <div><dt>Kan jeg gi skiltet i gave?</dt><dd>Ja. Du velger stil og farger, og skiltet kan ha navn eller stå uten. Mottakeren setter opp resten selv ved å skanne koden første gang.</dd></div>
+            <div><dt>Hvem kan lese det som skrives?</dt><dd>Bare du. Gjestene skriver hilsenen sin, men ser ikke hva andre har skrevet. Du leser alt på eiersiden din, og kan slette hilsener når du vil. Bestiller du årboka, velger du selv hvilke hilsener og bilder som kommer med, og gjestene får vite at hilsenen kan havne i boka.</dd></div>
+            <div><dt>Hva om det kommer veldig mange gjester?</dt><dd>Det er rom for 300 hilsener i året. Årboka har inntil 40 sider inkludert, og du kan utvide den med 10 sider om gangen.</dd></div>
+            <div><dt>Hva skjer når den inkluderte tiden er over?</dt><dd>Da koster tjenesten en årspris, som du ser i prisene over. Sier du opp, kan du laste ned alt innholdet først.</dd></div>
+        </dl>
+    </div>
+</section>
+
+<footer class="bunn">
+    <div class="ramme bunn__rutenett">
+        <div>
+            <p class="logo">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z" fill="currentColor"/>
+                </svg>
+                Takk for turen
+            </p>
+            <p class="bunn__tekst">Digital hyttebok og loggbok på et 3D-printet skilt.</p>
+        </div>
+        <nav class="bunn__lenker" aria-label="Snarveier">
+            <a href="/" data-variant="hytte">Til hytta</a>
+            <a href="/bat" data-variant="bat">Til båten</a>
+            <a href="/utleie" data-variant="utleie">Leier du ut? Se gjestemappa</a>
+            <a href="#bestill">Forhåndsbestill</a>
+        </nav>
+    </div>
+</footer>
+
+<script src="skilt.js?v=1"></script>
+<script src="script.js?v=12"></script>
+</body>
+</html>

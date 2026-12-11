@@ -2,8 +2,18 @@
     // Forhåndsbestillingen lagres i databasen, og eieren av siden får en e-post. Tom verdi gir testmodus.
     const SKJEMA_ADRESSE = '/api/forhandsbestilling';
 
+    // side: adressen, og teksten til søk og deling som npm run sider skriver inn i hver side.
     const VARIANTER = {
         hytte: {
+            side: {
+                sti: '/', tittel: 'Digital hyttebok og loggbok med QR-skilt | Takk for turen',
+                beskrivelse: 'Et 3D-printet skilt med QR-kode til hytta eller båten. Gjestene skanner koden og skriver i den digitale hytteboka, med bilde fra turen. Ingen app.',
+                delTittel: 'Takk for turen: digital hyttebok på et 3D-printet skilt',
+                delTekst: 'Hytteboka som gjestene faktisk skriver i. Et 3D-printet skilt i fargene du velger, med digital hyttebok eller loggbok bak koden.',
+                delBilde: 'deling.jpg', delBildeAlt: 'Tømmerhytte i snøen i blåtimen, med lys i vinduene',
+                produkt: 'Takk for turen-skilt med digital hyttebok',
+                produktTekst: 'Et 3D-printet skilt i to farger, 15 x 15 cm, med QR-kode til en digital hyttebok eller loggbok. Gjestene skanner koden og skriver en hilsen med bilde, uten app og uten innlogging.'
+            },
             type: 'Hyttebok', maal: '15 × 15 cm', feste: 'Oppheng',
             skilt: [{ form: 'norsk', navn: 'Norsk stil', tekst: 'Kremhvit plate med karveskurd i kanten og seksbladrose i hjørnene, i låverødt.' }, { form: 'moderne', navn: 'Moderne', tekst: 'Hvit plate med avrundede hjørner, en tynn linje og kode i kullsvart.' }],
             ord: 'HYTTEBOK', navn: 'Fjellro', navnLedetekst: 'Navn på skiltet (hyttenavnet)',
@@ -47,6 +57,15 @@
             ]
         },
         bat: {
+            side: {
+                sti: '/bat', tittel: 'Digital loggbok til båten med QR-skilt | Takk for turen',
+                beskrivelse: 'Et 3D-printet skilt med QR-kode til båten. Mannskapet skanner koden og fører den digitale loggboka med tur, havn og bilde. Ingen app.',
+                delTittel: 'Takk for turen: digital loggbok på et 3D-printet skilt',
+                delTekst: 'Loggboka som mannskapet fyller ut selv. Et 3D-printet skilt i fargene du velger, med digital loggbok bak koden.',
+                delBilde: 'deling-bat.jpg', delBildeAlt: 'Trebåt fortøyd ved en brygge på Sørlandet i kveldssol',
+                produkt: 'Takk for turen-skilt med digital loggbok',
+                produktTekst: 'Et 3D-printet skilt i to farger, 15 cm rundt eller 15 x 15 cm, med QR-kode til en digital loggbok for båten. Mannskapet skanner koden og legger inn turen, havnen og et bilde, uten app og uten innlogging.'
+            },
             type: 'Loggbok', maal: '15 cm rundt eller 15 × 15 cm', feste: 'Tau eller skruer',
             skilt: [{ form: 'kuoye', navn: 'Kuøye', tekst: 'Rundt, kremhvitt skilt med tauverk i kanten, anker og kompassrose i marineblått.' }, { form: 'dekk', navn: 'Dekk', tekst: 'Marineblå plate med bølgelinjer og koden i et lyst felt, skrudd fast i fire hjørner.' }],
             ord: 'LOGGBOK', navn: 'Havblikk', navnLedetekst: 'Navn på skiltet (båtnavnet)',
@@ -90,6 +109,15 @@
             ]
         },
         utleie: {
+            side: {
+                sti: '/utleie', tittel: 'Digital gjestemappe til utleieboligen | Takk for turen',
+                beskrivelse: 'Et 3D-printet skilt med QR-kode til utleieboligen. Gjestene skanner koden og finner wifi, husregler, utsjekk og guider på sitt eget språk. Ingen app.',
+                delTittel: 'Takk for turen: digital gjestemappe på et 3D-printet skilt',
+                delTekst: 'Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på fire språk, bak koden på et 3D-printet skilt.',
+                delBilde: 'deling.jpg', delBildeAlt: 'Tømmerhytte i snøen i blåtimen, med lys i vinduene',
+                produkt: 'Takk for turen-skilt med digital gjestemappe',
+                produktTekst: 'Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk, tysk eller nederlandsk, uten app og uten innlogging.'
+            },
             type: 'Gjestemappe', maal: '15 × 17 cm eller 15 × 20 cm', feste: 'Fot eller oppheng',
             skilt: [{ form: 'hus', navn: 'Hus', tekst: 'Formet som et lite, kremhvitt hus, med hjerte i gavlen og kode i skogsgrønt.' }, { form: 'staende', navn: 'Stående', tekst: 'Hvitt bordskilt med fot. Ikonene viser hva gjestene finner.' }],
             ord: 'VELKOMMEN', navn: 'Bryggekanten 4', navnLedetekst: 'Navn på skiltet (stedet eller adressen)',
@@ -248,19 +276,50 @@
         if (!VARIANTER[k]) return;
         tilstand.variant = k;
         document.documentElement.dataset.variant = k;
+        document.title = VARIANTER[k].side.tittel;
+        // Samme regel står i verktoy/sider.mjs.
         if (!tilstand.stilValgt) tilstand.stil = k === 'utleie' ? 'moderne' : 'norsk';
-        document.querySelectorAll('.faner button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.variant === k); });
+        document.querySelectorAll('.faner a').forEach(function (a) {
+            if (a.dataset.variant === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
         el('f-bruk-' + k).checked = true;
         el('f-stil-' + tilstand.stil).checked = true;
         tegnTekst(); tegnMobil(); tegnSkilt();
     }
 
-    function fraAdresse() { let h = location.hash.slice(1); if (VARIANTER[h]) settVariant(h); }
+    // Hver variant har sin egen adresse (/, /bat, /utleie). Gamle lenker med #bat og #utleie flyttes dit.
+    function variantFraSti() {
+        const sti = location.pathname.replace(/\/+$/, '') || '/';
+        return Object.keys(VARIANTER).find(function (k) { return VARIANTER[k].side.sti === sti; }) || 'hytte';
+    }
 
-    document.querySelectorAll('.faner button').forEach(function (b) {
-        b.addEventListener('click', function () { settVariant(b.dataset.variant); try { history.replaceState(null, '', '#' + b.dataset.variant); } catch (e) { location.hash = b.dataset.variant; } });
+    function flyttGammelLenke() {
+        const h = location.hash.slice(1);
+        if (!VARIANTER[h]) return false;
+        history.replaceState(null, '', VARIANTER[h].side.sti);
+        return true;
+    }
+
+    function fraAdresse() {
+        if (flyttGammelLenke()) window.scrollTo(0, 0);
+        const k = variantFraSti();
+        if (k !== tilstand.variant) settVariant(k);
+    }
+
+    // Lenkene bytter variant på stedet, så det kunden har valgt i skjemaet blir stående.
+    document.querySelectorAll('a[data-variant]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const k = a.dataset.variant;
+            e.preventDefault();
+            if (location.pathname !== VARIANTER[k].side.sti || location.hash) history.pushState(null, '', VARIANTER[k].side.sti);
+            settVariant(k);
+            if (!a.closest('.faner')) window.scrollTo(0, 0);
+        });
     });
-    document.querySelectorAll('input[name="bruk"]').forEach(function (r) { r.addEventListener('change', function () { settVariant(r.value); }); });
+    document.querySelectorAll('input[name="bruk"]').forEach(function (r) {
+        r.addEventListener('change', function () { settVariant(r.value); history.replaceState(null, '', VARIANTER[r.value].side.sti + location.hash); });
+    });
     document.querySelectorAll('input[name="stil"]').forEach(function (r) {
         r.addEventListener('change', function () { tilstand.stil = r.value; tilstand.stilValgt = true; tegnSkilt(); });
     });
@@ -272,7 +331,8 @@
     });
     el('f-fot').addEventListener('change', function (e) { tilstand.fot = e.target.checked; tegnSkilt(); });
     el('f-skiltnavn').addEventListener('input', function (e) { tilstand.navn[tilstand.variant] = e.target.value.trim(); tegnSkilt(); });
-    window.addEventListener('hashchange', function () { fraAdresse(); if (VARIANTER[location.hash.slice(1)]) window.scrollTo(0, 0); });
+    window.addEventListener('popstate', fraAdresse);
+    window.addEventListener('hashchange', fraAdresse);
 
     el('skjema').addEventListener('submit', function (e) {
         e.preventDefault();
@@ -295,7 +355,8 @@
             .catch(function (feil) { ut.textContent = feil.message === 'Failed to fetch' || feil.message === 'Load failed' ? 'Bestillingen kom ikke frem. Prøv igjen om litt.' : feil.message; });
     });
 
-    settVariant(VARIANTER[location.hash.slice(1)] ? location.hash.slice(1) : 'hytte');
+    flyttGammelLenke();
+    settVariant(variantFraSti());
 
     // Rolig innfasing når innholdet kommer til syne.
     if ('IntersectionObserver' in window) {

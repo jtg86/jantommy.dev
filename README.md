@@ -24,14 +24,17 @@ This serves everything on http://localhost:8788 with a local database and a
 local photo store in `.wrangler/` (not committed).
 
 ## The page
-One page with three front pages, chosen with the tabs or the URL hash:
+One page with three front pages, each at its own address and chosen with the tabs:
 
-| Hash | Use | Focus |
-|---|---|---|
-| `#hytte` | Cabin | Guests, trips and a printed yearbook |
-| `#bat` | Boat | Crew, trips and harbours, printed yearbook |
-| `#utleie` | Short-term rental | Practical info, house rules, guides, languages |
+| Address | File | Use | Focus |
+|---|---|---|---|
+| `/` | `index.html` | Cabin | Guests, trips and a printed yearbook |
+| `/bat` | `bat.html` | Boat | Crew, trips and harbours, printed yearbook |
+| `/utleie` | `utleie.html` | Short-term rental | Practical info, house rules, guides, languages |
 
+- `index.html` is the template. After changing it or `VARIANTER`, run
+  `npm run sider` to write the variant's text into all three pages.
+  Old links with `#bat` and `#utleie` are moved to the new address.
 - All copy and prices per variant live in `VARIANTER` in `script.js`.
 - The signs are drawn as SVG by the shapes in `TEGN` in `script.js`. Each variant
   has its own two: `norsk` and `moderne` (cabin), `kuoye` and `dekk` (boat),

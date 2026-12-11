@@ -44,14 +44,19 @@
             "name": "Takk for turen",
             "url": "https://takkforturen.no/",
             "inLanguage": "nb-NO",
-            "publisher": { "@id": "https://takkforturen.no/#foretak" }
+            "publisher": {
+                "@id": "https://takkforturen.no/#foretak"
+            }
         },
         {
             "@type": "Product",
             "name": "Takk for turen-skilt med digital hyttebok",
             "description": "Et 3D-printet skilt i to farger, 15 x 15 cm, med QR-kode til en digital hyttebok eller loggbok. Gjestene skanner koden og skriver en hilsen med bilde, uten app og uten innlogging.",
             "image": "https://takkforturen.no/bilder/deling.jpg",
-            "brand": { "@type": "Brand", "name": "Takk for turen" },
+            "brand": {
+                "@type": "Brand",
+                "name": "Takk for turen"
+            },
             "offers": {
                 "@type": "Offer",
                 "price": "549",
@@ -59,13 +64,15 @@
                 "availability": "https://schema.org/PreOrder",
                 "itemCondition": "https://schema.org/NewCondition",
                 "url": "https://takkforturen.no/#bestill",
-                "seller": { "@id": "https://takkforturen.no/#foretak" }
+                "seller": {
+                    "@id": "https://takkforturen.no/#foretak"
+                }
             }
         }
     ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 
@@ -101,7 +108,7 @@
     <div class="helt__bilde" aria-hidden="true"></div>
     <div class="ramme">
         <header class="topp">
-            <a class="logo" href="#hytte" aria-label="Takk for turen">
+            <a class="logo" href="/" data-variant="hytte" aria-label="Takk for turen">
                 <svg viewBox="0 0 32 32" aria-hidden="true">
                     <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="none" stroke="currentColor" stroke-width="1.6"/>
                     <path d="M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z" fill="currentColor"/>
@@ -109,9 +116,9 @@
                 Takk for turen
             </a>
             <nav class="faner" aria-label="Velg bruk">
-                <button type="button" data-variant="hytte" aria-pressed="true">Hytte</button>
-                <button type="button" data-variant="bat" aria-pressed="false">Båt</button>
-                <button type="button" data-variant="utleie" aria-pressed="false">Utleie</button>
+                <a href="/" data-variant="hytte" aria-current="page">Hytte</a>
+                <a href="/bat" data-variant="bat">Båt</a>
+                <a href="/utleie" data-variant="utleie">Utleie</a>
             </nav>
             <a class="topp__bestill" href="#bestill">Forhåndsbestill</a>
         </header>
@@ -333,7 +340,7 @@
             </fieldset>
 
             <div class="felt">
-                <label for="f-skiltnavn" id="l-skiltnavn">Navn på skiltet</label>
+                <label for="f-skiltnavn" id="l-skiltnavn">Navn på skiltet (hyttenavnet)</label>
                 <input type="text" id="f-skiltnavn" maxlength="22" value="Fjellro" autocomplete="off">
                 <small>Inntil 22 tegn. Se det på skiltet mens du skriver. Kan stå tomt.</small>
             </div>
@@ -406,15 +413,15 @@
             <p class="bunn__tekst">Digital hyttebok og loggbok på et 3D-printet skilt.</p>
         </div>
         <nav class="bunn__lenker" aria-label="Snarveier">
-            <a href="#hytte">Til hytta</a>
-            <a href="#bat">Til båten</a>
-            <a href="#utleie">Leier du ut? Se gjestemappa</a>
+            <a href="/" data-variant="hytte">Til hytta</a>
+            <a href="/bat" data-variant="bat">Til båten</a>
+            <a href="/utleie" data-variant="utleie">Leier du ut? Se gjestemappa</a>
             <a href="#bestill">Forhåndsbestill</a>
         </nav>
     </div>
 </footer>
 
 <script src="skilt.js?v=1"></script>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>
