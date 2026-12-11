@@ -71,13 +71,18 @@ export function lagreEierkort({ kode, type, navn, lenke, hvor, forhand }) {
 
 // prod = true bruker den ekte databasen og bøtta, ellers de lokale.
 export function sky(prod) {
-    const sted = prod ? ['--remote'] : ['--local'];
+    const sted = prod ? ['--remote', '--jurisdiction', 'eu'] : ['--local'];
+    const objekt = (handling, nokkel, ...mer) => wrangler(['r2', 'object', handling, 'kvist-bilder/' + nokkel, ...sted, ...mer]);
     return {
         navn: prod ? 'databasen' : 'den lokale databasen',
-        d1: (sql) => JSON.parse(wrangler(['d1', 'execute', 'kvist', ...sted, '--json', '--command', sql]))[0].results,
-        hentBilde: (nokkel, fil) => wrangler(['r2', 'object', 'get', 'kvist-bilder/' + nokkel, ...sted, ...(prod ? ['--jurisdiction', 'eu'] : []), '--file', fil])
+        d1: (sql) => JSON.parse(wrangler(['d1', 'execute', 'kvist', ...(prod ? ['--remote'] : ['--local']), '--json', '--command', sql]))[0].results,
+        hentBilde: (nokkel, fil) => objekt('get', nokkel, '--file', fil),
+        lastOpp: (nokkel, fil, type) => objekt('put', nokkel, '--file', fil, '--content-type', type),
+        slett: (nokkel) => objekt('delete', nokkel)
     };
 }
+
+export const sqlTekst = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
 export async function lesFonter() {
     const fonter = {};

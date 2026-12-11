@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#2a1c13">
+    <title>Kontoret · Takk for turen</title>
+    <link rel="icon" href="/bilder/kontor-192.png">
+    <link rel="manifest" href="/kontor.webmanifest" crossorigin="use-credentials">
+    <link rel="stylesheet" href="/kontor.css?v=1">
+</head>
+<body>
+    <header class="topp">
+        <h1>Kontoret</h1>
+        <p class="oppdatert" id="oppdatert" aria-live="polite"></p>
+    </header>
+
+    <div class="banner" id="innlogging" role="alert" hidden>
+        <span>Innloggingen har gått ut.</span>
+        <button type="button" class="knapp liten" id="logg-inn">Logg inn</button>
+    </div>
+    <p class="banner" id="feil-banner" role="alert" hidden></p>
+
+    <main>
+        <section class="fane" id="fane-kvittering" aria-labelledby="t-kvittering">
+            <h2 id="t-kvittering">Ny kvittering</h2>
+            <label class="kamera">
+                <input type="file" class="skjult" id="kamera" accept="image/*" capture="environment">
+                <svg class="kamera-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span class="kamera-tekst">Ta bilde av kvittering</span>
+                <span class="kamera-hjelp">Kjøp til foretaket: filament, deler, porto og annet</span>
+            </label>
+            <label class="lenke-knapp">
+                <input type="file" class="skjult" id="velg-fil" accept="image/*,application/pdf">
+                Velg bilde eller PDF fra telefonen
+            </label>
+            <button type="button" class="lenke-knapp" id="salg-fra-kvittering">Før et salg uten bestilling</button>
+
+            <h3>Sist ført</h3>
+            <ol class="liste" id="sist"></ol>
+            <p class="tom" id="sist-tom" hidden>Ingen bilag i år ennå.</p>
+        </section>
+
+        <section class="fane" id="fane-regnskap" aria-labelledby="t-regnskap" hidden>
+            <div class="rad-mellom">
+                <h2 id="t-regnskap">Regnskap</h2>
+                <div class="arvelger">
+                    <button type="button" id="ar-forrige" aria-label="Året før">‹</button>
+                    <span id="ar" aria-live="polite"></span>
+                    <button type="button" id="ar-neste" aria-label="Året etter">›</button>
+                </div>
+            </div>
+            <div class="tall" id="tall"></div>
+            <div class="mva" id="mva">
+                <p id="mva-tekst"></p>
+                <div class="maaler" aria-hidden="true"><span id="mva-maaler"></span><i></i></div>
+            </div>
+            <h3>Bilag</h3>
+            <ol class="liste" id="bilagliste"></ol>
+            <p class="tom" id="bilag-tom" hidden>Ingen bilag dette året.</p>
+            <p class="hjelp">Årsrapporten til skattemeldingen lager du på maskinen med <code>npm run regnskap -- --prod</code>.</p>
+        </section>
+
+        <section class="fane" id="fane-bestillinger" aria-labelledby="t-bestillinger" hidden>
+            <h2 id="t-bestillinger">Bestillinger</h2>
+            <h3>Skilt</h3>
+            <ol class="kortliste" id="forhandliste"></ol>
+            <p class="tom" id="forhand-tom" hidden>Ingen forhåndsbestillinger ennå.</p>
+            <h3>Årbøker</h3>
+            <ol class="kortliste" id="arbokliste"></ol>
+            <p class="tom" id="arbok-tom" hidden>Ingen bestillinger av årboka ennå.</p>
+        </section>
+    </main>
+
+    <p class="beskjed" id="beskjed" role="status" hidden></p>
+
+    <nav class="faner" aria-label="Faner">
+        <button type="button" data-fane="kvittering" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            Kvittering
+        </button>
+        <button type="button" data-fane="regnskap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Regnskap
+        </button>
+        <button type="button" data-fane="bestillinger">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            Bestillinger
+            <span class="teller" id="nye" hidden></span>
+        </button>
+    </nav>
+
+    <dialog class="ark" id="skjema" aria-labelledby="s-tittel">
+        <div class="ark-topp">
+            <button type="button" class="lukk" id="s-lukk">Avbryt</button>
+            <h2 id="s-tittel">Nytt kjøp</h2>
+        </div>
+        <form class="ark-innhold" id="s-steg1" novalidate>
+            <figure class="forhandsvisning" id="s-bilde" hidden>
+                <img id="s-img" alt="Kvitteringen du har valgt">
+                <figcaption id="s-filnavn"></figcaption>
+            </figure>
+            <label class="felt">
+                <span>Beløp i kroner</span>
+                <input id="s-belop" inputmode="decimal" autocomplete="off" placeholder="349,50" required>
+            </label>
+            <label class="felt">
+                <span id="s-tekst-navn">Hva er kjøpt</span>
+                <input id="s-tekst" maxlength="200" autocomplete="off" required>
+            </label>
+            <label class="felt" id="s-kategori-felt">
+                <span>Kategori</span>
+                <select id="s-kategori" required></select>
+            </label>
+            <fieldset class="felt">
+                <legend>Betalt med</legend>
+                <div class="valgrad" id="s-betaling"></div>
+            </fieldset>
+            <label class="felt">
+                <span id="s-motpart-navn">Butikk eller nettside <small>(valgfritt)</small></span>
+                <input id="s-motpart" maxlength="120" autocomplete="off">
+            </label>
+            <label class="felt">
+                <span>Dato</span>
+                <input id="s-dato" type="date" required>
+            </label>
+            <div id="s-salg" hidden>
+                <label class="felt">
+                    <span>Referanse fra Vipps eller banken <small>(valgfritt)</small></span>
+                    <input id="s-ref" maxlength="120" autocomplete="off">
+                </label>
+                <label class="felt">
+                    <span>Gebyr til Vipps eller banken <small>(valgfritt)</small></span>
+                    <input id="s-gebyr" inputmode="decimal" autocomplete="off" placeholder="10,99">
+                </label>
+            </div>
+            <p class="feilmelding" id="s-feil" role="alert" hidden></p>
+            <button type="submit" class="knapp bred">Se over</button>
+        </form>
+        <div class="ark-innhold" id="s-steg2" hidden>
+            <dl class="fakta" id="s-oppsummering"></dl>
+            <p class="hjelp">Et bilag kan ikke endres etterpå. Blir det feil, opphever du det og fører et nytt.</p>
+            <p class="feilmelding" id="s-feil2" role="alert" hidden></p>
+            <button type="button" class="knapp bred" id="s-lagre">Lagre bilaget</button>
+            <button type="button" class="knapp bred sekundar" id="s-likevel" hidden>Før det likevel</button>
+            <button type="button" class="lenke-knapp" id="s-tilbake">Tilbake og endre</button>
+        </div>
+    </dialog>
+
+    <dialog class="ark" id="detalj" aria-labelledby="d-tittel">
+        <div class="ark-topp">
+            <button type="button" class="lukk" id="d-lukk">Lukk</button>
+            <h2 id="d-tittel">Bilag</h2>
+        </div>
+        <div class="ark-innhold" id="d-innhold"></div>
+    </dialog>
+
+    <script src="/kontor.js?v=1"></script>
+</body>
+</html>

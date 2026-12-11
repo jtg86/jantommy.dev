@@ -1,0 +1,613 @@
+/* Kontoret: appen for kvitteringer, regnskap og bestillinger. Laget for mobil først. */
+@font-face {
+    font-family: "Instrument Sans";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonter/instrument-sans-latin-400.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Instrument Sans";
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonter/instrument-sans-latin-600.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Young Serif";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonter/young-serif-latin-400.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    color-scheme: light;
+    --bord: #2a1c13;
+    --papir: #f6eedd;
+    --flate: #fffaf1;
+    --blekk: #2a211b;
+    --dempet: #6d5f50;
+    --linje: #dccfb8;
+    --aksent: #a8321f;
+    --gronn: #2f6b3a;
+    --varsel: #9a5b00;
+    --radius: 12px;
+    --nav: 64px;
+    --display: "Young Serif", Georgia, serif;
+    --tekst: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: var(--papir);
+    color: var(--blekk);
+    font: 16px/1.45 var(--tekst);
+    padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 16px);
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    margin: 0;
+}
+
+h2 { font-size: 1.5rem; }
+
+h3 {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--dempet);
+    margin: 28px 0 8px;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+code {
+    font-size: .85em;
+    background: var(--flate);
+    padding: 1px 4px;
+    border-radius: 4px;
+}
+
+.topp {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+    background: var(--bord);
+    color: var(--papir);
+}
+
+.topp h1 { font-size: 1.35rem; }
+
+.oppdatert {
+    margin: 0;
+    font-size: .8rem;
+    opacity: .75;
+}
+
+.banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 18px;
+    background: #f3d9cf;
+    color: #5a1a0d;
+}
+
+main {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.fane { padding: 20px 18px 8px; }
+
+.rad-mellom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.skjult {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.kamera {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 32px 20px;
+    background: var(--flate);
+    border: 2px solid var(--linje);
+    border-radius: 18px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.kamera:active { background: #f3e8d3; }
+.kamera:focus-within, .lenke-knapp:focus-within { outline: 3px solid var(--aksent); outline-offset: 2px; }
+
+.kamera-ikon {
+    width: 56px;
+    height: 56px;
+    color: var(--aksent);
+}
+
+.kamera-tekst {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.kamera-hjelp {
+    font-size: .9rem;
+    color: var(--dempet);
+}
+
+.lenke-knapp {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    background: none;
+    border: 0;
+    color: var(--aksent);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.knapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 18px;
+    background: var(--aksent);
+    color: #fff;
+    border: 2px solid var(--aksent);
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.knapp.bred { width: 100%; margin-top: 8px; }
+.knapp.liten { min-height: 36px; padding: 4px 12px; }
+.knapp.sekundar { background: transparent; color: var(--aksent); }
+.knapp:disabled { opacity: .55; cursor: default; }
+
+.liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--flate);
+    border: 1px solid var(--linje);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.liste:empty { display: none; }
+.liste li + li { border-top: 1px solid var(--linje); }
+
+.rad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.rad:active { background: #f3e8d3; }
+
+.rad-hoved {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.rad-tittel {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rad-under {
+    font-size: .8rem;
+    color: var(--dempet);
+}
+
+.rad-belop {
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.rad-belop.pluss { color: var(--gronn); }
+.rad.rettet .rad-tittel, .rad.rettet .rad-belop { text-decoration: line-through; opacity: .6; }
+
+.tom, .hjelp {
+    color: var(--dempet);
+    font-size: .9rem;
+}
+
+.arvelger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+}
+
+.arvelger button {
+    width: 40px;
+    height: 40px;
+    background: var(--flate);
+    border: 1px solid var(--linje);
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.arvelger button:disabled { opacity: .35; cursor: default; }
+
+.tall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.tall div {
+    padding: 12px 14px;
+    background: var(--flate);
+    border: 1px solid var(--linje);
+    border-radius: var(--radius);
+}
+
+.tall dt, .tall .navn {
+    display: block;
+    font-size: .8rem;
+    color: var(--dempet);
+}
+
+.tall .verdi {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.tall .viktig { background: var(--bord); color: var(--papir); border-color: var(--bord); }
+.tall .viktig .navn { color: #decfb9; }
+
+.mva {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--flate);
+    border: 1px solid var(--linje);
+    border-radius: var(--radius);
+    font-size: .9rem;
+}
+
+.mva p { margin: 0 0 8px; }
+
+.maaler {
+    position: relative;
+    height: 10px;
+    background: #ece2cf;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.maaler span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--gronn);
+}
+
+/* Streken ved 40 000 kr, der varselet kommer. */
+.maaler i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 80%;
+    width: 2px;
+    background: var(--dempet);
+}
+
+.mva[data-niva="varsel"] .maaler span { background: var(--varsel); }
+.mva[data-niva="over"] .maaler span { background: var(--aksent); }
+.mva[data-niva="varsel"], .mva[data-niva="over"] { border-color: var(--varsel); }
+
+.kortliste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.bestilling {
+    padding: 14px;
+    background: var(--flate);
+    border: 1px solid var(--linje);
+    border-radius: var(--radius);
+}
+
+.bestilling h4 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.bestilling p { margin: 4px 0 0; }
+.bestilling a { color: var(--aksent); word-break: break-all; }
+.bestilling .knapp { margin-top: 10px; width: 100%; }
+.bestilling.ny { border-color: var(--aksent); box-shadow: 0 0 0 1px var(--aksent); }
+
+.liten {
+    font-size: .8rem;
+    color: var(--dempet);
+}
+
+.merker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px !important;
+}
+
+.merke {
+    padding: 2px 8px;
+    background: #ece2cf;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.merke.ny { background: var(--aksent); color: #fff; }
+.merke.ok { background: #d8e8d6; color: var(--gronn); }
+
+.faner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--flate);
+    border-top: 1px solid var(--linje);
+}
+
+.faner button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: var(--nav);
+    background: none;
+    border: 0;
+    color: var(--dempet);
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.faner svg { width: 24px; height: 24px; }
+.faner [aria-current="page"] { color: var(--aksent); }
+
+.teller {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    padding: 0 5px;
+    background: var(--aksent);
+    color: #fff;
+    border-radius: 999px;
+    font-size: .7rem;
+    line-height: 18px;
+}
+
+.beskjed {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 12px);
+    z-index: 6;
+    max-width: 616px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    background: var(--bord);
+    color: var(--papir);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+
+.ark {
+    width: 100%;
+    max-width: 640px;
+    height: 100%;
+    max-height: 100%;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: var(--papir);
+    color: var(--blekk);
+}
+
+.ark::backdrop { background: rgba(20, 12, 6, .5); }
+
+.ark-topp {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    background: var(--bord);
+    color: var(--papir);
+}
+
+.ark-topp h2 { font-size: 1.2rem; }
+
+.lukk {
+    min-height: 40px;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid rgba(255, 246, 230, .35);
+    border-radius: 8px;
+    color: var(--papir);
+    cursor: pointer;
+}
+
+.ark-innhold { padding: 16px 18px calc(24px + env(safe-area-inset-bottom)); }
+
+.forhandsvisning {
+    margin: 0 0 12px;
+    text-align: center;
+}
+
+.forhandsvisning img {
+    max-width: 100%;
+    max-height: 38vh;
+    border-radius: 8px;
+    border: 1px solid var(--linje);
+}
+
+.forhandsvisning figcaption {
+    font-size: .85rem;
+    color: var(--dempet);
+}
+
+.felt {
+    display: block;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+}
+
+.felt > span, .felt legend {
+    display: block;
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.felt small { font-weight: 400; color: var(--dempet); }
+
+.felt input, .felt select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #cdbfa5;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.felt input:focus, .felt select:focus { outline: 3px solid rgba(168, 50, 31, .35); border-color: var(--aksent); }
+
+.valgrad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.valgrad label {
+    position: relative;
+    flex: 1 1 40%;
+}
+
+.valgrad input {
+    position: absolute;
+    opacity: 0;
+}
+
+.valgrad span {
+    display: block;
+    padding: 12px 8px;
+    background: #fff;
+    border: 1px solid #cdbfa5;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.valgrad input:checked + span { background: var(--bord); color: var(--papir); border-color: var(--bord); font-weight: 600; }
+.valgrad input:focus-visible + span { outline: 3px solid var(--aksent); outline-offset: 2px; }
+
+.feilmelding {
+    padding: 10px 12px;
+    background: #f3d9cf;
+    color: #5a1a0d;
+    border-radius: 8px;
+}
+
+.fakta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    margin: 0 0 12px;
+}
+
+.fakta dt { color: var(--dempet); }
+.fakta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.kvittering-bilde {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+    border: 1px solid var(--linje);
+}
+
+@media (min-width: 700px) {
+    .ark {
+        height: auto;
+        max-height: 90vh;
+        margin-top: 5vh;
+        border-radius: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .beskjed { animation: inn .2s ease-out; }
+    @keyframes inn {
+        from { transform: translateY(8px); opacity: 0; }
+    }
+}

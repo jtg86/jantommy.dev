@@ -12,5 +12,10 @@
 /gjest
   X-Robots-Tag: noindex
 
+/kontor
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
 /museum/*
   ! Content-Security-Policy
