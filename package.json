@@ -7,6 +7,7 @@
         "db:lokal": "wrangler d1 migrations apply kvist --local",
         "db:prod": "wrangler d1 migrations apply kvist --remote",
         "skilt": "node verktoy/nytt-skilt.mjs",
+        "skilt3d": "node verktoy/skilt3d.mjs",
         "arbok": "node verktoy/arbok.mjs",
         "arbok:pdf": "esbuild verktoy/arbok-pdf.js --bundle --format=esm --minify --external:iconv-lite --legal-comments=eof --outfile=public/arbok/pdf.js",
         "bestilling": "node verktoy/bestilling.mjs"

@@ -48,6 +48,31 @@ want the foot (`fot`, 79 kr, cabin and boat signs). The sign next to the form
 is redrawn with those choices. The code on it is a look-alike pattern, never a
 real QR code.
 
+## Print files for a sign
+`npm run skilt3d` makes the 3D print files for one real sign. Create the sign
+first (`npm run skilt -- --type hytte --navn "Fjellro" --prod`), then pass its
+code:
+
+```bash
+npm run skilt3d -- --kode <kode> --type hytte --stil norsk --navn "Fjellro" --lys krem --mork rod --fot
+```
+
+It draws the design from `public/skilt.js` with the real QR code, renders it in
+Chrome, Edge or Brave (whichever is installed; no window opens), traces the
+outlines and writes to `utskrift/skilt-<kode>/`:
+
+| File | What |
+|---|---|
+| `skilt.stl` | The whole sign. For one-colour-at-a-time printers: change colour where the raised layer starts (3 mm). |
+| `plate.stl`, `hevet.stl` | Plate and raised layer as two parts, for multi-colour printers. |
+| `fot.stl` | The foot (`--fot`, square signs only so far). |
+| `ovenfra.png` | The sign from above, drawn from the same outlines as the model. |
+| `LES-MEG.txt` | Sizes, colours and how to print. |
+
+`--bredde`, `--plate` and `--hevet` set the width and the two thicknesses in
+mm (150, 3 and 0.8). The tool checks that every model is closed and warns if
+not. The files hold a code that scans, so keep them out of `public/`.
+
 ## The guestbook
 Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
 
