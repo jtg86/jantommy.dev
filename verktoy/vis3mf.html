@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Se modellen</title>
+    <style>
+        :root {
+            --bakgrunn: #dedad3;
+            --flate: #f6f4ef;
+            --kant: #cbc5ba;
+            --tekst: #24211e;
+            --dempet: #6a645b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--tekst);
+            background: var(--bakgrunn);
+        }
+
+        .linje {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 20px;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--flate);
+        }
+
+        .linje--topp {
+            border-bottom: 1px solid var(--kant);
+        }
+
+        .linje--bunn {
+            border-top: 1px solid var(--kant);
+            color: var(--dempet);
+            font-size: 14px;
+        }
+
+        .knapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        button,
+        .apne {
+            padding: 6px 12px;
+            font: inherit;
+            color: var(--tekst);
+            background: #fff;
+            border: 1px solid var(--kant);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button[aria-pressed="true"] {
+            color: #fff;
+            background: var(--tekst);
+            border-color: var(--tekst);
+        }
+
+        .apne {
+            margin-left: auto;
+        }
+
+        .apne input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .apne:focus-within,
+        button:focus-visible {
+            outline: 2px solid #2c5a8a;
+            outline-offset: 2px;
+        }
+
+        .om {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 16px;
+            align-items: center;
+            color: var(--tekst);
+        }
+
+        .del {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .del i {
+            width: 14px;
+            height: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.35);
+            border-radius: 50%;
+        }
+
+        .hjelp {
+            margin-left: auto;
+        }
+
+        canvas {
+            display: block;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        canvas.drar {
+            cursor: grabbing;
+        }
+
+        @media (max-width: 700px) {
+            .apne,
+            .hjelp {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="linje linje--topp">
+        <div class="knapper" id="filer"></div>
+        <div class="knapper" id="vinkler">
+            <button type="button" data-vinkel="skra">På skrå</button>
+            <button type="button" data-vinkel="ovenfra">Rett ovenfra</button>
+            <button type="button" data-vinkel="siden">Fra siden</button>
+        </div>
+        <label class="apne">Åpne en 3MF-fil<input type="file" id="velg" accept=".3mf"></label>
+    </header>
+    <canvas id="lerret"></canvas>
+    <footer class="linje linje--bunn">
+        <div class="om" id="om">Slipp en 3MF-fil her, eller velg «Åpne en 3MF-fil».</div>
+        <div class="hjelp">Dra for å snu. Rull for å komme nærmere. Hold skift og dra for å flytte. Dobbeltklikk for å starte på nytt.</div>
+    </footer>
+    <script id="filer-data" type="application/json">[]</script>
+    <script>
+        // Viser 3MF-filer: leser zip-fila, henter kroppene og fargene deres ut av modellen og tegner dem med WebGL.
+        const lerret = document.getElementById('lerret'), om = document.getElementById('om');
+        const filknapper = document.getElementById('filer'), vinkler = document.getElementById('vinkler');
+        const gl = lerret.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+        const VINKLER = { skra: [-0.45, 0.9], ovenfra: [0, 0], siden: [Math.PI / 2, Math.PI / 2] };
+        const GRA = [[0.72, 0.7, 0.66], [0.45, 0.44, 0.42]];
+        const filer = [];
+        let modell = null, snu = 0, helning = 0, avstand = 1, flyttet = [0, 0], ventet = false;
+
+        // ---------- Fila ----------
+
+        function pakkUt(buf) {
+            const d = new DataView(buf), b = new Uint8Array(buf), ut = {};
+            let slutt = b.length - 22;
+            while (slutt >= 0 && d.getUint32(slutt, true) !== 0x06054b50) slutt--;
+            if (slutt < 0) throw new Error('Dette er ikke en 3MF-fil.');
+            let p = d.getUint32(slutt + 16, true);
+            for (let i = d.getUint16(slutt + 10, true); i > 0; i--) {
+                const navn = d.getUint16(p + 28, true), sted = d.getUint32(p + 42, true);
+                const start = sted + 30 + d.getUint16(sted + 26, true) + d.getUint16(sted + 28, true);
+                ut[new TextDecoder().decode(b.subarray(p + 46, p + 46 + navn))] = { metode: d.getUint16(p + 10, true), data: b.subarray(start, start + d.getUint32(p + 20, true)) };
+                p += 46 + navn + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+            }
+            return ut;
+        }
+
+        function tekst(del) {
+            if (del.metode === 0) return Promise.resolve(new TextDecoder().decode(del.data));
+            if (del.metode !== 8) throw new Error('Fila er pakket på en måte denne siden ikke leser.');
+            return new Response(new Blob([del.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+        }
+
+        // 3MF skriver en flytting som tolv tall: tre rader for x, y og z og en for forskyvningen.
+        function flytting(t) {
+            const m = (t || '').trim().split(/\s+/).map(Number);
+            return m.length === 12 && m.every(Number.isFinite) ? m : [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+        }
+
+        function etter(a, b) {
+            const c = [];
+            for (let r = 0; r < 4; r++) {
+                for (let k = 0; k < 3; k++) c.push(a[r * 3] * b[k] + a[r * 3 + 1] * b[3 + k] + a[r * 3 + 2] * b[6 + k] + (r === 3 ? b[9 + k] : 0));
+            }
+            return c;
+        }
+
+        function rgb(hex) {
+            const t = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || '');
+            return t ? [1, 2, 3].map((i) => parseInt(t[i], 16) / 255) : null;
+        }
+
+        async function les3mf(buf) {
+            const deler = pakkUt(buf), navn = Object.keys(deler).find((n) => /^\/?3D\/[^/]+\.model$/i.test(n));
+            if (!navn) throw new Error('Fant ingen modell i fila.');
+            const dok = new DOMParser().parseFromString(await tekst(deler[navn]), 'application/xml'), rot = dok.documentElement;
+            if (dok.getElementsByTagName('parsererror').length) throw new Error('Modellen i fila kan ikke leses.');
+            const mm = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[rot.getAttribute('unit')] || 1;
+            const farger = {}, ting = {}, kropper = [];
+            for (const gruppe of rot.getElementsByTagName('basematerials')) {
+                farger[gruppe.getAttribute('id')] = [...gruppe.getElementsByTagName('base')].map((b) => ({ navn: b.getAttribute('name') || '', rgb: rgb(b.getAttribute('displaycolor')) }));
+            }
+            for (const o of rot.getElementsByTagName('object')) ting[o.getAttribute('id')] = o;
+            const legg = (id, m, arvet, dybde) => {
+                const o = ting[id];
+                if (!o || dybde > 8) return;
+                const farge = (farger[o.getAttribute('pid')] || [])[Number(o.getAttribute('pindex') || 0)] || arvet;
+                const nett = o.getElementsByTagName('mesh')[0];
+                if (nett) {
+                    const punkter = [...nett.getElementsByTagName('vertex')].map((v) => {
+                        const x = Number(v.getAttribute('x')), y = Number(v.getAttribute('y')), z = Number(v.getAttribute('z'));
+                        return [0, 1, 2].map((k) => (x * m[k] + y * m[3 + k] + z * m[6 + k] + m[9 + k]) * mm);
+                    });
+                    const trekanter = [...nett.getElementsByTagName('triangle')].map((t) => ['v1', 'v2', 'v3'].map((v) => punkter[Number(t.getAttribute(v))]));
+                    if (trekanter.some((t) => t.includes(undefined))) throw new Error('Modellen peker til punkter som ikke finnes.');
+                    kropper.push({ navn: o.getAttribute('name') || 'Del', farge, trekanter });
+                }
+                for (const k of o.getElementsByTagName('component')) legg(k.getAttribute('objectid'), etter(flytting(k.getAttribute('transform')), m), farge, dybde + 1);
+            };
+            for (const del of rot.getElementsByTagName('item')) legg(del.getAttribute('objectid'), flytting(del.getAttribute('transform')), null, 0);
+            if (!kropper.length) throw new Error('Fila har ingen kropper som skal printes.');
+            const tittel = [...rot.getElementsByTagName('metadata')].find((n) => n.getAttribute('name') === 'Title');
+            return { tittel: tittel ? tittel.textContent : '', kropper };
+        }
+
+        // ---------- Tegningen ----------
+
+        function program() {
+            const lag = (type, kode) => {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, kode);
+                gl.compileShader(s);
+                return s;
+            };
+            const p = gl.createProgram();
+            gl.attachShader(p, lag(gl.VERTEX_SHADER, 'attribute vec3 sted, normal, farge; uniform mat4 visning, dreining; varying vec3 f;' +
+                'void main() { vec3 n = normalize((dreining * vec4(normal, 0.0)).xyz); float lys = dot(n, normalize(vec3(-0.35, 0.45, 0.82))) * 0.5 + 0.5;' +
+                'f = farge * (0.36 + 0.72 * lys); gl_Position = visning * vec4(sted, 1.0); }'));
+            gl.attachShader(p, lag(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec3 f; void main() { gl_FragColor = vec4(f, 1.0); }'));
+            gl.linkProgram(p);
+            gl.useProgram(p);
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            ['sted', 'normal', 'farge'].forEach((navn, i) => {
+                const a = gl.getAttribLocation(p, navn);
+                gl.enableVertexAttribArray(a);
+                gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, i * 12);
+            });
+            gl.enable(gl.DEPTH_TEST);
+            gl.clearColor(0.87, 0.855, 0.83, 1);
+            return p;
+        }
+        const prog = gl ? program() : null;
+
+        function gange(a, b) {
+            const c = new Float32Array(16);
+            for (let k = 0; k < 4; k++) {
+                for (let r = 0; r < 4; r++) c[k * 4 + r] = a[r] * b[k * 4] + a[4 + r] * b[k * 4 + 1] + a[8 + r] * b[k * 4 + 2] + a[12 + r] * b[k * 4 + 3];
+            }
+            return c;
+        }
+
+        function tegn() {
+            ventet = false;
+            if (!gl) return;
+            const b = Math.round(lerret.clientWidth * devicePixelRatio), h = Math.round(lerret.clientHeight * devicePixelRatio);
+            if (lerret.width !== b || lerret.height !== h) {
+                lerret.width = b;
+                lerret.height = h;
+            }
+            gl.viewport(0, 0, b, h);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            if (!modell || !b || !h) return;
+            const cz = Math.cos(snu), sz = Math.sin(snu), cx = Math.cos(helning), sx = Math.sin(helning);
+            // Modellen snus om den loddrette aksen og legges så bakover, slik at helning 0 er rett ovenfra.
+            const dreining = gange([1, 0, 0, 0, 0, cx, -sx, 0, 0, sx, cx, 0, 0, 0, 0, 1], [cz, sz, 0, 0, -sz, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+            const f = 1 / Math.tan(0.3), r = modell.radius, nar = Math.max(avstand - 2.5 * r, r * 0.01), fjern = avstand + 2.5 * r;
+            const linse = [f * h / b, 0, 0, 0, 0, f, 0, 0, 0, 0, (fjern + nar) / (nar - fjern), -1, 0, 0, 2 * fjern * nar / (nar - fjern), 0];
+            const m = modell.midt, plass = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, flyttet[0], flyttet[1], -avstand, 1];
+            gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'dreining'), false, dreining);
+            gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'visning'), false, gange(linse, gange(plass, gange(dreining, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -m[0], -m[1], -m[2], 1]))));
+            gl.drawArrays(gl.TRIANGLES, 0, modell.antall * 3);
+        }
+
+        function tegnSnart() {
+            if (!ventet) requestAnimationFrame(tegn);
+            ventet = true;
+        }
+
+        function vinkel(navn) {
+            const v = VINKLER[navn] || VINKLER.skra;
+            snu = v[0];
+            helning = v[1];
+            flyttet = [0, 0];
+            if (modell) avstand = modell.radius / Math.sin(0.3) / Math.min(1, lerret.clientWidth / Math.max(1, lerret.clientHeight)) * 1.04;
+            for (const k of vinkler.children) k.setAttribute('aria-pressed', String(k.dataset.vinkel === navn));
+            tegnSnart();
+        }
+
+        function vis(m, filnavn) {
+            const tall = [], lavest = [Infinity, Infinity, Infinity], hoyest = [-Infinity, -Infinity, -Infinity];
+            let antall = 0;
+            m.kropper.forEach((kropp, i) => {
+                const farge = (kropp.farge && kropp.farge.rgb) || GRA[i % 2];
+                for (const [a, b, c] of kropp.trekanter) {
+                    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+                    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
+                    for (const p of [a, b, c]) {
+                        tall.push(p[0], p[1], p[2], n[0] / l, n[1] / l, n[2] / l, farge[0], farge[1], farge[2]);
+                        for (let k = 0; k < 3; k++) {
+                            lavest[k] = Math.min(lavest[k], p[k]);
+                            hoyest[k] = Math.max(hoyest[k], p[k]);
+                        }
+                    }
+                    antall++;
+                }
+            });
+            const mal = hoyest.map((v, k) => v - lavest[k]);
+            modell = { antall, midt: lavest.map((v, k) => (v + hoyest[k]) / 2), radius: Math.hypot(mal[0], mal[1], mal[2]) / 2 || 1 };
+            if (gl) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tall), gl.STATIC_DRAW);
+
+            // Teksten kommer fra fila, så den settes bare inn som tekst.
+            const norsk = (v, d) => v.toLocaleString('nb-NO', { maximumFractionDigits: d });
+            om.textContent = '';
+            const legg = (t) => om.appendChild(document.createElement('span')).textContent = t;
+            legg(m.tittel || filnavn);
+            legg(mal.map((v) => norsk(v, 1)).join(' × ') + ' mm');
+            legg(norsk(antall, 0) + ' trekanter');
+            m.kropper.forEach((kropp, i) => {
+                const del = om.appendChild(document.createElement('span')), farge = (kropp.farge && kropp.farge.rgb) || GRA[i % 2];
+                del.className = 'del';
+                del.appendChild(document.createElement('i')).style.background = 'rgb(' + farge.map((v) => Math.round(v * 255)).join(',') + ')';
+                del.appendChild(document.createElement('span')).textContent = kropp.navn + (kropp.farge && kropp.farge.navn ? ' (' + kropp.farge.navn.toLowerCase() + ')' : '');
+            });
+            if (!gl) legg('Nettleseren kan ikke tegne modellen (WebGL mangler).');
+        }
+
+        // ---------- Valgene ----------
+
+        async function velg(nr, navn) {
+            const fil = filer[nr];
+            if (!fil) return;
+            for (const k of filknapper.children) k.setAttribute('aria-pressed', String(k === fil.knapp));
+            try {
+                vis(await les3mf(fil.buf), fil.navn);
+                vinkel(navn || 'skra');
+            } catch (feil) {
+                modell = null;
+                om.textContent = fil.navn + ': ' + feil.message;
+                tegnSnart();
+            }
+        }
+
+        function leggTil(navn, buf) {
+            const knapp = filknapper.appendChild(document.createElement('button')), nr = filer.length;
+            knapp.type = 'button';
+            knapp.textContent = navn;
+            knapp.addEventListener('click', () => velg(nr));
+            filer.push({ navn, buf, knapp });
+            return nr;
+        }
+
+        async function apne(liste) {
+            let forste = -1;
+            for (const fil of liste) {
+                const nr = leggTil(fil.name, await fil.arrayBuffer());
+                if (forste < 0) forste = nr;
+            }
+            velg(forste);
+        }
+
+        document.getElementById('velg').addEventListener('change', (e) => apne(e.target.files));
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            apne(e.dataTransfer.files);
+        });
+        vinkler.addEventListener('click', (e) => {
+            if (e.target.dataset.vinkel) vinkel(e.target.dataset.vinkel);
+        });
+
+        let forrige = null;
+        lerret.addEventListener('pointerdown', (e) => {
+            forrige = [e.clientX, e.clientY];
+            lerret.setPointerCapture(e.pointerId);
+            lerret.classList.add('drar');
+        });
+        lerret.addEventListener('pointermove', (e) => {
+            if (!forrige || !modell) return;
+            const dx = e.clientX - forrige[0], dy = e.clientY - forrige[1];
+            forrige = [e.clientX, e.clientY];
+            if (e.shiftKey) {
+                const steg = 2 * avstand * Math.tan(0.3) / Math.max(1, lerret.clientHeight);
+                flyttet = [flyttet[0] + dx * steg, flyttet[1] - dy * steg];
+            } else {
+                snu += dx * 0.008;
+                helning = Math.min(Math.PI, Math.max(0, helning - dy * 0.008));
+                for (const k of vinkler.children) k.setAttribute('aria-pressed', 'false');
+            }
+            tegnSnart();
+        });
+        ['pointerup', 'pointercancel'].forEach((navn) => lerret.addEventListener(navn, () => {
+            forrige = null;
+            lerret.classList.remove('drar');
+        }));
+        lerret.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (!modell) return;
+            avstand = Math.min(modell.radius * 40, Math.max(modell.radius * 0.15, avstand * Math.exp(e.deltaY * 0.0015)));
+            tegnSnart();
+        }, { passive: false });
+        lerret.addEventListener('dblclick', () => vinkel('skra'));
+        new ResizeObserver(tegnSnart).observe(lerret);
+
+        // Verktøyet legger filene inn i siden. Adressen kan velge fil og vinkel, som #2-ovenfra.
+        for (const fil of JSON.parse(document.getElementById('filer-data').textContent)) {
+            leggTil(fil.navn, Uint8Array.from(atob(fil.data), (c) => c.charCodeAt(0)).buffer);
+        }
+        const onske = location.hash.slice(1).split('-');
+        velg(Math.max(0, (parseInt(onske.find((o) => /^\d+$/.test(o)), 10) || 1) - 1), onske.find((o) => VINKLER[o]));
+    </script>
+</body>
+</html>

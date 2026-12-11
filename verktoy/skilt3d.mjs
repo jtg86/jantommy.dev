@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Lager printfiler (STL) til et skilt: plate, hevet lag og fot, med den ekte QR-koden.
+// Lager printfiler (3MF) til et skilt: plate, hevet lag og fot, med den ekte QR-koden.
 // Bruk: npm run skilt3d -- --kode <skiltkode> --type hytte|bat|utleie [--stil norsk|moderne] [--navn "Fjellro"]
-//           [--lys krem] [--mork rod] [--fot] [--bredde 150] [--plate 3] [--hevet 0.8] [--ut mappe]
+//           [--lys krem] [--mork rod] [--fot] [--stl] [--bredde 150] [--plate 3] [--hevet 0.8] [--ut mappe]
 // Tegningen kommer fra public/skilt.js, den samme som forsiden bruker. Den gjengis i en nettleser som er
 // installert (Chrome, Brave eller Edge; NETTLESER i miljøet velger en annen), og omrisset blir til modellen.
-// Filene havner i utskrift/skilt-<kode>/. Koden på dem kan skannes, så de skal ikke ut på nettsiden.
+// Filene havner i utskrift/skilt-<kode>/, sammen med se-modellen.html som viser dem i nettleseren (verktoy/vis3mf.html
+// med filene lagt inn). Koden på dem kan skannes, så de skal ikke ut på nettsiden.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +13,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import vm from 'node:vm';
-import { inflateSync } from 'node:zlib';
+import { crc32, deflateRawSync, inflateSync } from 'node:zlib';
 import { qrMatrise } from './qr.mjs';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,6 +45,7 @@ const { values: valg } = parseArgs({
         lys: { type: 'string' },
         mork: { type: 'string' },
         fot: { type: 'boolean', default: false },
+        stl: { type: 'boolean', default: false },
         bredde: { type: 'string', default: '150' },
         plate: { type: 'string', default: '3' },
         hevet: { type: 'string', default: '0.8' },
@@ -427,6 +429,83 @@ function skrivStl(fil, nett) {
     return antall;
 }
 
+function skrivZip(fil, innhold) {
+    const na = new Date(), biter = [], katalog = [];
+    let sted = 0;
+    for (const [navn, tekst] of innhold) {
+        const n = Buffer.from(navn), data = Buffer.from(tekst), pakket = deflateRawSync(data, { level: 9 });
+        // Feltene som er like i hodet foran fila og i katalogen bakerst.
+        const felt = Buffer.alloc(26);
+        felt.writeUInt16LE(20, 0);
+        felt.writeUInt16LE(8, 4);
+        felt.writeUInt16LE((na.getHours() << 11) | (na.getMinutes() << 5) | (na.getSeconds() >> 1), 6);
+        felt.writeUInt16LE(((na.getFullYear() - 1980) << 9) | ((na.getMonth() + 1) << 5) | na.getDate(), 8);
+        felt.writeUInt32LE(crc32(data), 10);
+        felt.writeUInt32LE(pakket.length, 14);
+        felt.writeUInt32LE(data.length, 18);
+        felt.writeUInt16LE(n.length, 22);
+        const hode = Buffer.alloc(4), linje = Buffer.alloc(6), hale = Buffer.alloc(14);
+        hode.writeUInt32LE(0x04034b50, 0);
+        linje.writeUInt32LE(0x02014b50, 0);
+        linje.writeUInt16LE(20, 4);
+        hale.writeUInt32LE(sted, 10);
+        biter.push(hode, felt, n, pakket);
+        katalog.push(linje, felt, hale, n);
+        sted += 30 + n.length + pakket.length;
+    }
+    const lengde = katalog.reduce((sum, b) => sum + b.length, 0), slutt = Buffer.alloc(22);
+    slutt.writeUInt32LE(0x06054b50, 0);
+    slutt.writeUInt16LE(innhold.length, 8);
+    slutt.writeUInt16LE(innhold.length, 10);
+    slutt.writeUInt32LE(lengde, 12);
+    slutt.writeUInt32LE(sted, 16);
+    writeFileSync(fil, Buffer.concat([...biter, ...katalog, slutt]));
+}
+
+// 3MF er en zip med modellen som XML. Hver del [navn, nett, [fargenavn, farge]] blir en egen kropp med sin
+// farge, og flere deler samles i en gjenstand, så sliceren kan gi dem hver sin farge.
+function skriv3mf(fil, tittel, deler) {
+    const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const tall = (v) => String(Number(v.toFixed(4)));
+    let farger = '', kropper = '', antall = 0;
+    deler.forEach(([navn, nett, farge], d) => {
+        const nr = new Map(), punkter = [], flater = [];
+        for (let t = 0; t < nett.length; t += 9) {
+            const p = [0, 3, 6].map((k) => {
+                const n = '<vertex x="' + tall(nett[t + k]) + '" y="' + tall(nett[t + k + 1]) + '" z="' + tall(nett[t + k + 2]) + '"/>';
+                if (!nr.has(n)) {
+                    nr.set(n, punkter.length);
+                    punkter.push(n);
+                }
+                return nr.get(n);
+            });
+            if (p[0] !== p[1] && p[1] !== p[2] && p[2] !== p[0]) flater.push('<triangle v1="' + p[0] + '" v2="' + p[1] + '" v3="' + p[2] + '"/>');
+        }
+        farger += '   <base name="' + xml(farge[0]) + '" displaycolor="' + farge[1].toUpperCase() + '"/>\n';
+        kropper += '  <object id="' + (d + 2) + '" type="model" name="' + xml(navn) + '" pid="1" pindex="' + d + '">\n   <mesh>\n    <vertices>\n' +
+            punkter.join('\n') + '\n    </vertices>\n    <triangles>\n' + flater.join('\n') + '\n    </triangles>\n   </mesh>\n  </object>\n';
+        antall += flater.length;
+    });
+    const samlet = deler.length + 2;
+    if (deler.length > 1) {
+        kropper += '  <object id="' + samlet + '" type="model" name="' + xml(tittel) + '">\n   <components>\n' +
+            deler.map((del, d) => '    <component objectid="' + (d + 2) + '"/>\n').join('') + '   </components>\n  </object>\n';
+    }
+    const start = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    skrivZip(fil, [
+        ['[Content_Types].xml', start + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n' +
+            ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n' +
+            ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n'],
+        ['_rels/.rels', start + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' +
+            ' <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n'],
+        ['3D/3dmodel.model', start + '<model unit="millimeter" xml:lang="nb" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
+            ' <metadata name="Title">' + xml(tittel) + '</metadata>\n <metadata name="Application">Takk for turen</metadata>\n' +
+            ' <resources>\n  <basematerials id="1">\n' + farger + '  </basematerials>\n' + kropper + ' </resources>\n' +
+            ' <build>\n  <item objectid="' + (deler.length > 1 ? samlet : 2) + '"/>\n </build>\n</model>\n']
+    ]);
+    return antall;
+}
+
 // ---------- Foten ----------
 
 // Foten sett fra siden (y bakover, z opp), trukket ut i bredden. Skiltet står i et spor som heller bakover,
@@ -448,7 +527,7 @@ function fot(spor, leppe) {
 const type = TYPER[valg.type];
 if (!type || !['norsk', 'moderne'].includes(valg.stil) || !/^[a-z0-9]{4,20}$/.test(valg.kode || '') || valg.navn.length > 22) {
     stopp('Bruk: npm run skilt3d -- --kode <skiltkode> --type hytte|bat|utleie [--stil norsk|moderne] [--navn "inntil 22 tegn"]\n' +
-        '          [--lys ' + Object.keys(Skilt.FARGER.lys).join('|') + '] [--mork ' + Object.keys(Skilt.FARGER.mork).join('|') + '] [--fot] [--bredde 150] [--plate 3] [--hevet 0.8]');
+        '          [--lys ' + Object.keys(Skilt.FARGER.lys).join('|') + '] [--mork ' + Object.keys(Skilt.FARGER.mork).join('|') + '] [--fot] [--stl] [--bredde 150] [--plate 3] [--hevet 0.8]');
 }
 const form = type.former[valg.stil === 'norsk' ? 0 : 1];
 const lys = valg.lys || Skilt.PLAST[form][0], mork = valg.mork || Skilt.PLAST[form][1];
@@ -485,7 +564,7 @@ try {
     trekkOpp(samlet, hevet, tykk - 0.05, tykk + opp);
 
     mkdirSync(mappe, { recursive: true });
-    const filer = [['skilt.stl', samlet], ['plate.stl', plateNett], ['hevet.stl', hevetNett]];
+    const stl = [['skilt.stl', samlet], ['plate.stl', plateNett], ['hevet.stl', hevetNett]];
     // Leppa foran på foten skal ikke dekke noe hevet, så den holder seg under det nederste på tegningen.
     const fri = (h - 1 - nederst) * mm, leppe = Math.min(4, fri - 0.8);
     let fotInfo = null;
@@ -493,16 +572,25 @@ try {
         const tynn = leppe >= 2.5;
         fotInfo = fot(tykk + (tynn ? 0 : opp) + FOT.klaring, tynn ? leppe : 4);
         fotInfo.leppe = tynn ? leppe : 4;
-        filer.push(['fot.stl', fotInfo.nett]);
+        stl.push(['fot.stl', fotInfo.nett]);
     }
-    const apne = filer.map(([, nett]) => apneKanter(nett)).reduce((a, b) => a + b, 0);
-    filer.forEach(([navn, nett]) => skrivStl(join(mappe, navn), nett));
+    const apne = stl.map(([, nett]) => apneKanter(nett)).reduce((a, b) => a + b, 0);
 
     // Bildet er tegnet av de samme omrissene som modellen, sett rett ovenfra i fargene som er valgt.
     const sti = (liste) => liste.map((f) => [f.ytre, ...f.hull].map((ring) => 'M' + ring.map((p) => (p[0] / bredde * ENHETER).toFixed(3) + ' ' + (hoyde - p[1] / bredde * ENHETER).toFixed(3)).join('L') + 'Z').join('')).join('');
     const farger = form === 'dekk' ? [Skilt.FARGER.mork[mork], Skilt.FARGER.lys[lys]] : [Skilt.FARGER.lys[lys], Skilt.FARGER.mork[mork]];
     const visning = gjengi(arbeid, 'visning', '<path d="' + sti(plate) + '" fill="' + farger[0][1] + '" fill-rule="evenodd"/><path d="' + sti(hevet) + '" fill="' + farger[1][1] + '" fill-rule="evenodd"/>', hoyde, 4, '#8a8a8a');
     writeFileSync(join(mappe, 'ovenfra.png'), readFileSync(visning.bilde));
+
+    const merke = 'Skilt ' + valg.kode + (valg.navn.trim() ? ' ' + valg.navn.trim() : '');
+    const filer = [['skilt.3mf', skriv3mf(join(mappe, 'skilt.3mf'), merke, [['Plate', plateNett, farger[0]], ['Hevet', hevetNett, farger[1]]])]];
+    if (fotInfo) filer.push(['fot.3mf', skriv3mf(join(mappe, 'fot.3mf'), 'Fot til skilt ' + valg.kode, [['Fot', fotInfo.nett, farger[1]]])]);
+    // Siden viser de samme bytene som ligger i 3MF-filene.
+    const lagt = JSON.stringify(filer.map(([navn]) => ({ navn, data: readFileSync(join(mappe, navn)).toString('base64') })));
+    const side = readFileSync(join(ROT, 'verktoy/vis3mf.html'), 'utf8').split('<script id="filer-data" type="application/json">[]</script>');
+    if (side.length !== 2) stopp('Fant ikke plassen til filene i verktoy/vis3mf.html.');
+    writeFileSync(join(mappe, 'se-modellen.html'), side[0] + '<script id="filer-data" type="application/json">' + lagt + '</script>' + side[1]);
+    if (valg.stl) stl.forEach(([navn, nett]) => filer.push([navn, skrivStl(join(mappe, navn), nett)]));
 
     const hoydeMm = hoyde / ENHETER * bredde, lagbytte = komma(tykk, 2).replace(/,?0+$/, '');
     writeFileSync(join(mappe, 'LES-MEG.txt'), [
@@ -513,15 +601,16 @@ try {
         'Platen: ' + farger[0][0].toLowerCase() + '. Det hevede: ' + farger[1][0].toLowerCase() + '.',
         '',
         'Filene',
-        '  skilt.stl    Hele skiltet i en fil. Til printer med en farge om gangen: legg inn fargebytte',
-        '               ved ' + lagbytte + ' mm, der det hevede begynner.',
-        '  plate.stl    Bare platen.',
-        '  hevet.stl    Bare det hevede. Til printer med flere farger: åpne plate.stl og hevet.stl samtidig',
-        '               som en gjenstand med to deler, og gi hver del sin farge. Delene ligger alt riktig.',
-        fotInfo ? '  fot.stl      Foten, ' + FOT.bredde + ' x ' + FOT.dybde + ' x ' + komma(fotInfo.hoyde, 0) + ' mm. Skiltet står i sporet og heller ' + FOT.helning + ' grader bakover.' : null,
+        '  skilt.3mf    Hele skiltet: en gjenstand med to deler, «Plate» og «Hevet», som ligger riktig oppå hverandre.',
+        '               Printer med flere farger: gi hver del sin farge. Spør sliceren om fila skal lastes som',
+        '               en gjenstand med flere deler, er svaret ja.',
+        '               Printer med en farge om gangen: legg inn fargebytte ved ' + lagbytte + ' mm, der det hevede begynner.',
+        fotInfo ? '  fot.3mf      Foten, ' + FOT.bredde + ' x ' + FOT.dybde + ' x ' + komma(fotInfo.hoyde, 0) + ' mm. Skiltet står i sporet og heller ' + FOT.helning + ' grader bakover.' : null,
         fotInfo ? '               Leppa foran er ' + komma(fotInfo.leppe) + ' mm høy. Printes som den ligger, uten støtter, i samme farge som det hevede.' : null,
         '  ovenfra.png  Skiltet rett ovenfra, tegnet av de samme omrissene som modellen.',
+        valg.stl ? '  skilt.stl, plate.stl, hevet.stl' + (fotInfo ? ', fot.stl' : '') + '   De samme modellene som STL. I skilt.stl er platen og det hevede en kropp.' : null,
         '',
+        'Åpne se-modellen.html i nettleseren for å se 3MF-filene før de sendes til print: dra for å snu, rull for å komme nærmere.',
         'Print skiltet liggende med baksiden ned, uten støtter. Lag på 0,2 mm passer til høydene.',
         'Skann koden på det ferdige skiltet med mobilen før det sendes.',
         ''
@@ -529,7 +618,7 @@ try {
 
     console.log('Skilt ' + valg.kode + ' (' + form + (valg.navn.trim() ? ', «' + valg.navn.trim() + '»' : '') + '), koden går til ' + adresse);
     console.log(komma(bredde, 0) + ' x ' + komma(hoydeMm, 0) + ' mm, plate ' + komma(tykk) + ' mm, hevet ' + komma(opp) + ' mm' + (fotInfo ? ', med fot' : '') + '.');
-    filer.forEach(([navn, nett]) => console.log('  ' + navn.padEnd(10) + (nett.length / 9) + ' trekanter'));
+    filer.forEach(([navn, antall]) => console.log('  ' + navn.padEnd(10) + antall + ' trekanter'));
     console.log('Fri kant nederst: ' + komma(fri) + ' mm. Hevede flater: ' + hevet.length + '.');
     if (avvik > 1e-6 || apne) console.log('ADVARSEL: modellen er ikke helt tett (' + apne + ' åpne kanter, avvik ' + avvik.toFixed(6) + '). Se over den i sliceren.');
     else console.log('Modellen er tett: ingen åpne kanter.');

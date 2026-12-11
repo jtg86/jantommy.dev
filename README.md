@@ -63,15 +63,20 @@ outlines and writes to `utskrift/skilt-<kode>/`:
 
 | File | What |
 |---|---|
-| `skilt.stl` | The whole sign. For one-colour-at-a-time printers: change colour where the raised layer starts (3 mm). |
-| `plate.stl`, `hevet.stl` | Plate and raised layer as two parts, for multi-colour printers. |
-| `fot.stl` | The foot (`--fot`, square signs only so far). |
+| `skilt.3mf` | The whole sign: one object with two parts, `Plate` and `Hevet`, each with its colour. Multi-colour printers: give each part its filament. One colour at a time: change colour where the raised layer starts (3 mm). |
+| `fot.3mf` | The foot (`--fot`, square signs only so far). |
+| `se-modellen.html` | Open it in a browser to see the 3MF files before they go to print: drag to turn, scroll to zoom. |
 | `ovenfra.png` | The sign from above, drawn from the same outlines as the model. |
 | `LES-MEG.txt` | Sizes, colours and how to print. |
 
 `--bredde`, `--plate` and `--hevet` set the width and the two thicknesses in
-mm (150, 3 and 0.8). The tool checks that every model is closed and warns if
-not. The files hold a code that scans, so keep them out of `public/`.
+mm (150, 3 and 0.8), and `--stl` also writes the models as STL. The tool checks
+that every model is closed and warns if not. The files hold a code that scans,
+so keep them out of `public/`.
+
+`verktoy/vis3mf.html` is the viewer on its own: open it in a browser and drop
+any 3MF file on it. `se-modellen.html` is that page with the sign's files
+embedded.
 
 ## The guestbook
 Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
