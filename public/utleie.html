@@ -14,10 +14,10 @@
 <meta property="og:description" content="Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på fire språk, bak koden på et 3D-printet skilt.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://takkforturen.no/utleie">
-<meta property="og:image" content="https://takkforturen.no/bilder/deling.jpg">
+<meta property="og:image" content="https://takkforturen.no/bilder/deling-utleie.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tømmerhytte i snøen i blåtimen, med lys i vinduene">
+<meta property="og:image:alt" content="Lys stue i en utleiebolig ved sjøen, med sofa, kaffe og utsikt mot fjorden">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/bilder/ikon-48.png" sizes="48x48" type="image/png">
@@ -25,6 +25,8 @@
 <link rel="apple-touch-icon" href="/bilder/ikon-180.png">
 <link rel="preload" href="fonter/young-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonter/instrument-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="bilder/utleie-vegg.webp" as="image" media="(min-width: 861px)" fetchpriority="high">
+<link rel="preload" href="bilder/utleie-vegg-m.webp" as="image" media="(max-width: 860px)" fetchpriority="high">
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -50,7 +52,7 @@
             "@type": "Product",
             "name": "Takk for turen-skilt med digital gjestemappe",
             "description": "Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk, tysk eller nederlandsk, uten app og uten innlogging.",
-            "image": "https://takkforturen.no/bilder/deling.jpg",
+            "image": "https://takkforturen.no/bilder/deling-utleie.jpg",
             "brand": {
                 "@type": "Brand",
                 "name": "Takk for turen"
@@ -70,7 +72,7 @@
     ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -177,6 +179,13 @@
         <img id="bilde-ute" src="bilder/hytte-ute.webp" width="1536" height="1024" alt="En tømmerhytte i snøen i blåtimen, med lys i vinduene og ski ved døra" loading="lazy">
         <figcaption class="ramme">
             <p id="sitat" data-vis>Det siste gjestene sier før de drar, er «takk for turen». Nå blir det stående.</p>
+        </figcaption>
+    </figure>
+
+    <figure class="stemning bare-utleie">
+        <img src="bilder/utleie-ute.webp" width="1536" height="1024" alt="Et lysegrått trehus i kveldssol, med døra på gløtt, lykt ved trappa og nøkkelboks på veggen" loading="lazy">
+        <figcaption class="ramme">
+            <p data-vis>Det første gjestene lurer på, står allerede på skiltet i gangen.</p>
         </figcaption>
     </figure>
 
@@ -424,6 +433,6 @@
 </footer>
 
 <script src="skilt.js?v=1"></script>
-<script src="script.js?v=14"></script>
+<script src="script.js?v=15"></script>
 </body>
 </html>

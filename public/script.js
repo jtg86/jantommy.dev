@@ -114,7 +114,7 @@
                 beskrivelse: 'Et 3D-printet skilt med QR-kode til utleieboligen. Gjestene skanner koden og finner wifi, husregler, utsjekk og guider på sitt eget språk. Ingen app.',
                 delTittel: 'Takk for turen: digital gjestemappe på et 3D-printet skilt',
                 delTekst: 'Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på fire språk, bak koden på et 3D-printet skilt.',
-                delBilde: 'deling.jpg', delBildeAlt: 'Tømmerhytte i snøen i blåtimen, med lys i vinduene',
+                delBilde: 'deling-utleie.jpg', delBildeAlt: 'Lys stue i en utleiebolig ved sjøen, med sofa, kaffe og utsikt mot fjorden',
                 produkt: 'Takk for turen-skilt med digital gjestemappe',
                 produktTekst: 'Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk, tysk eller nederlandsk, uten app og uten innlogging.'
             },
