@@ -9,6 +9,11 @@ TURNSTILE_NOKKEL = "0x4AAAAAAGnrr1-u7WO2q3EJ"
 EPOST_KONTO = "e4c17384c653ac8c2219fbec8a1932c8"
 EPOST_TIL_ALLE = "nei"
 
+# Oversetter eierens tekst til engelsk og tysk når eieren lagrer (src/oversett.js).
+# Gratis inntil 10 000 enheter per dag. Uten Workers Paid stopper den der.
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "kvist"

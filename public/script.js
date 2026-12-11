@@ -111,31 +111,31 @@
         utleie: {
             side: {
                 sti: '/utleie', tittel: 'Digital gjestemappe til utleieboligen | Takk for turen',
-                beskrivelse: 'Et 3D-printet skilt med QR-kode til utleieboligen. Gjestene skanner koden og finner wifi, husregler, utsjekk og guider på sitt eget språk. Ingen app.',
+                beskrivelse: 'Et 3D-printet skilt med QR-kode til utleieboligen. Gjestene skanner koden og finner wifi, husregler, utsjekk og guider på norsk, engelsk eller tysk. Ingen app.',
                 delTittel: 'Takk for turen: digital gjestemappe på et 3D-printet skilt',
-                delTekst: 'Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på fire språk, bak koden på et 3D-printet skilt.',
+                delTekst: 'Svar på det gjestene spør om, før de spør. Wifi, husregler og guider på norsk, engelsk og tysk, bak koden på et 3D-printet skilt.',
                 delBilde: 'deling-utleie.jpg', delBildeAlt: 'Lys stue i en utleiebolig ved sjøen, med sofa, kaffe og utsikt mot fjorden',
                 produkt: 'Takk for turen-skilt med digital gjestemappe',
-                produktTekst: 'Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk, tysk eller nederlandsk, uten app og uten innlogging.'
+                produktTekst: 'Et 3D-printet skilt i to farger med QR-kode til en digital gjestemappe for utleieboligen. Gjestene finner wifi, husregler, utsjekk og guider på norsk, engelsk eller tysk, uten app og uten innlogging.'
             },
             type: 'Gjestemappe', maal: '15 × 17 cm eller 15 × 20 cm', feste: 'Fot eller oppheng',
             skilt: [{ form: 'hus', navn: 'Hus', tekst: 'Formet som et lite, kremhvitt hus, med hjerte i gavlen og kode i skogsgrønt.' }, { form: 'staende', navn: 'Stående', tekst: 'Hvitt bordskilt med fot. Ikonene viser hva gjestene finner.' }],
             ord: 'VELKOMMEN', navn: 'Bryggekanten 4', navnLedetekst: 'Navn på skiltet (stedet eller adressen)',
             merke: 'Digital gjestemappe på et 3D-printet skilt',
             h1: 'Svar på det gjestene spør om, før de spør',
-            ingress: 'Sett skiltet i gangen. Gjestene skanner koden og finner wifi, husregler, utsjekk og hvordan TV-en virker, på sitt eget språk. Du slipper meldingene sent på kvelden.',
-            fordeler: ['3D-printet i to farger', 'Virker på alle mobiler', 'Fire språk'],
+            ingress: 'Sett skiltet i gangen. Gjestene skanner koden og finner wifi, husregler, utsjekk og hvordan TV-en virker, på norsk, engelsk eller tysk. Du slipper meldingene sent på kvelden.',
+            fordeler: ['3D-printet i to farger', 'Virker på alle mobiler', 'Norsk, engelsk og tysk'],
             egH2: 'Praktisk info, regler og guider på ett sted',
             egenskaper: [
                 ['Praktisk info', 'Wifi, parkering, nøkler og søppel. Alt det gjestene ellers sender melding om klokka ti på kvelden.', 'info'],
-                ['Husregler og utsjekk', 'Ro etter 23, røyking og dyr. Utsjekklista krysser gjesten av på mobilen før avreise.', 'liste'],
+                ['Husregler og utsjekk', 'Ro etter 23, røyking og dyr, og det gjestene skal gjøre før de drar.', 'liste'],
                 ['Guider til det som er vrient', 'TV-en, varmepumpa, oppvaskmaskinen og badstua. Korte steg med bilde av riktig knapp.', 'verktoy'],
-                ['Gjestens eget språk', 'Du skriver på norsk. Gjesten leser på norsk, engelsk, tysk eller nederlandsk.', 'sprak']
+                ['Norsk, engelsk og tysk', 'Du skriver på norsk. Teksten oversettes automatisk, og gjesten velger språk selv.', 'sprak']
             ],
             steg: [
                 ['Skiltet kommer i posten', 'Printet med navnet på stedet. Sett det i gangen eller på kjøkkenbenken.'],
-                ['Du legger inn det gjestene trenger', 'Wifi, husregler, utsjekk og guider med bilder. Start fra en ferdig mal.'],
-                ['Gjestene finner svaret selv', 'De skanner og leser på sitt eget språk. Du endrer teksten fra mobilen når noe forandrer seg.']
+                ['Du legger inn det gjestene trenger', 'Wifi, husregler, utsjekk og guider med bilder. Kryss av for det som passer hos deg.'],
+                ['Gjestene finner svaret selv', 'De skanner og leser på norsk, engelsk eller tysk. Du endrer teksten fra mobilen når noe forandrer seg.']
             ],
             punkter: [
                 ['Wifi', '<b>Nett:</b> Bryggekanten<br><b>Passord:</b> sommerbris27'],
@@ -146,7 +146,7 @@
             prisH2: 'Skiltet kjøper du en gang',
             priser: [
                 ['Skiltet', '549 kr', 'engangskjøp', ['3D-printet i to farger', 'Valgfri stil, farger og navn', 'Gjestemappe i ett år', 'Ubegrenset antall gjester']],
-                ['Videre', '349 kr', 'per bolig per år', ['Alle maler og guider', 'Norsk, engelsk, tysk og nederlandsk', 'Endre innholdet når du vil']],
+                ['Videre', '349 kr', 'per bolig per år', ['Alle punkter og guider', 'Norsk, engelsk og tysk', 'Endre innholdet når du vil']],
                 ['Ekstra skilt', '349 kr', 'til samme bolig', ['Til soverom, anneks eller badstue', 'Peker til samme gjestemappe', 'Samme stil og navn']]
             ]
         }
@@ -217,7 +217,7 @@
                 felt.value = '';
             });
         } else {
-            boks.innerHTML = '<div class="tider"><div><small>Innsjekk</small><b>fra 15:00</b></div><div><small>Utsjekk</small><b>før 11:00</b></div></div><div class="sprak"><span>NO</span><span>EN</span><span>DE</span><span>NL</span></div>' +
+            boks.innerHTML = '<div class="tider"><div><small>Innsjekk</small><b>fra 15:00</b></div><div><small>Utsjekk</small><b>før 11:00</b></div></div><div class="sprak"><span>NO</span><span>EN</span><span>DE</span></div>' +
                 v.punkter.map(function (p, i) {
                     return '<div class="punkt' + (i === 1 ? ' apen' : '') + '"><button type="button" aria-expanded="' + (i === 1) + '">' + trygg(p[0]) + '</button><div>' + p[1] + '</div></div>';
                 }).join('');

@@ -6,28 +6,33 @@
     <meta name="robots" content="noindex">
     <title>Takk for turen</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a8321f'/%3E%3Cpath d='M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z' fill='%23f7f2ea'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/bok.css?v=9">
+    <link rel="stylesheet" href="/bok.css?v=10">
 </head>
 <body>
     <header class="topp">
+        <div class="sprak" id="sprak" role="group" aria-label="Språk / Language / Sprache">
+            <button type="button" data-sprak="no" lang="nb">Norsk</button>
+            <button type="button" data-sprak="en" lang="en">English</button>
+            <button type="button" data-sprak="de" lang="de">Deutsch</button>
+        </div>
         <p class="merke" id="merke">Takk for turen</p>
         <h1 id="navn">&nbsp;</h1>
         <p class="velkomst" id="velkomst" hidden></p>
     </header>
 
     <main>
-        <p class="melding" id="melding" role="status">Henter siden ...</p>
+        <p class="melding" id="melding" role="status" data-t="henter">Henter siden ...</p>
 
         <section id="praktisk" hidden>
             <div class="tider" id="tider" hidden>
-                <div><span>Innsjekk</span><b id="innsjekk"></b></div>
-                <div><span>Utsjekk</span><b id="utsjekk"></b></div>
+                <div><span data-t="innsjekk">Innsjekk</span><b id="innsjekk"></b></div>
+                <div><span data-t="utsjekk">Utsjekk</span><b id="utsjekk"></b></div>
             </div>
             <div class="kort wifi" id="wifi" hidden>
-                <h2>Wifi</h2>
+                <h2 id="wifi-tittel">Wifi</h2>
                 <dl>
-                    <dt>Nettverk</dt><dd id="wifi-navn"></dd>
-                    <dt>Passord</dt><dd id="wifi-passord"></dd>
+                    <dt data-t="nettverk">Nettverk</dt><dd id="wifi-navn"></dd>
+                    <dt data-t="passord">Passord</dt><dd id="wifi-passord"></dd>
                 </dl>
                 <button type="button" class="knapp lys liten" id="kopier">Kopier passordet</button>
             </div>
@@ -39,19 +44,19 @@
                 <p class="ark__dato" id="dato"></p>
                 <h2 id="bok-tittel">Skriv i boka</h2>
                 <label class="strek">
-                    <span><span id="f-tur-tekst">Tur eller anledning</span> <small>(valgfritt)</small></span>
+                    <span><span id="f-tur-tekst">Tur eller anledning</span> <small data-t="valgfritt">(valgfritt)</small></span>
                     <input type="text" name="tur" id="f-tur" maxlength="80">
                 </label>
                 <fieldset class="strek datoer">
-                    <legend><span id="f-dato-tekst">Når var dere her?</span> <small>(valgfritt)</small></legend>
+                    <legend><span data-t="nar">Når var dere her?</span> <small data-t="valgfritt">(valgfritt)</small></legend>
                     <div class="datoer__felt">
-                        <label><small>Fra</small><input type="date" name="fra" id="f-fra"></label>
-                        <label><small>Til</small><input type="date" name="til" id="f-til"></label>
+                        <label><small data-t="datoFra">Fra</small><input type="date" name="fra" id="f-fra"></label>
+                        <label><small data-t="datoTil">Til</small><input type="date" name="til" id="f-til"></label>
                     </div>
-                    <p class="datoer__hjelp" id="f-dato-hjelp">Uten dato blir hilsenen datert i dag.</p>
+                    <p class="datoer__hjelp" data-t="utenDato">Uten dato blir hilsenen datert i dag.</p>
                 </fieldset>
                 <label class="strek">
-                    <span>Hilsen</span>
+                    <span data-t="hilsen">Hilsen</span>
                     <textarea name="tekst" id="f-tekst" maxlength="1500" rows="5" required></textarea>
                 </label>
                 <label class="felle" aria-hidden="true">Nettside
@@ -60,16 +65,16 @@
 
                 <div class="foto forhand" id="forhand" hidden>
                     <img id="forhand-bilde" alt="Bildet du har valgt">
-                    <button type="button" class="knapp lys liten" id="fjern-bilde">Fjern</button>
+                    <button type="button" class="knapp lys liten" id="fjern-bilde" data-t="fjern">Fjern</button>
                 </div>
                 <label class="lim" id="velg-bilde">
                     <input type="file" id="f-bilde" accept="image/*">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                    <span>Lim inn et bilde <small>(valgfritt)</small></span>
+                    <span><span data-t="bilde">Lim inn et bilde</span> <small data-t="valgfritt">(valgfritt)</small></span>
                 </label>
 
                 <label class="strek signatur">
-                    <span>Hilsen fra</span>
+                    <span data-t="hilsenFra">Hilsen fra</span>
                     <input type="text" name="navn" id="f-navn" maxlength="60" autocomplete="name" required>
                 </label>
 
@@ -81,15 +86,16 @@
 
             <div class="ark takk" id="takk" role="status" tabindex="-1" hidden>
                 <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26c-8-6.1-11-10.1-11-14 0-3.2 2.4-5.5 5.3-5.5 2.2 0 4.2 1.2 5.7 3.2 1.5-2 3.5-3.2 5.7-3.2 2.9 0 5.3 2.3 5.3 5.5 0 3.9-3 7.9-11 14z"/></svg>
-                <h2>Takk for hilsenen!</h2>
+                <h2 data-t="takk">Takk for hilsenen!</h2>
                 <p id="takk-tekst"></p>
-                <button type="button" class="knapp lys" id="en-til">Skriv en til</button>
+                <button type="button" class="knapp lys" id="en-til" data-t="enTil">Skriv en til</button>
             </div>
         </section>
     </main>
 
-    <footer><a href="/">Laget med Takk for turen</a></footer>
+    <footer><a href="/" data-t="laget">Laget med Takk for turen</a></footer>
 
-    <script src="/gjest.js?v=6"></script>
+    <script src="/krymp.js?v=1"></script>
+    <script src="/gjest.js?v=7"></script>
 </body>
 </html>

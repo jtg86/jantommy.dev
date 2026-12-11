@@ -39,7 +39,7 @@
         let svar;
         try {
             svar = await fetch(sti, valg);
-        } catch (e) {
+        } catch {
             throw new Error('Fikk ikke kontakt. Sjekk dekningen og prøv igjen.');
         }
         const data = await svar.json().catch(() => ({}));
@@ -78,7 +78,7 @@
                 img.alt = t.target.dataset.alt;
                 img.src = await hentBilde(t.target.dataset.kilde);
                 t.target.replaceChildren(img);
-            } catch (e) {
+            } catch {
                 t.target.parentNode.remove();
             }
         });
@@ -264,7 +264,7 @@
                 const eksempel = plan.sider.find((s) => s.elementer.some((e) => e.t === 'bilde' || e.t === 'polaroid'))
                     || plan.sider.find((s) => s.type === 'hilsen') || plan.sider[0];
                 side.append(v.tegnSide(eksempel, { bilde: bildeTil, mal: malFor, etikett: 'Eksempel på designet ' + d.navn }));
-            } catch (e) {
+            } catch {
                 side.append(el('span', null, d.navn));
             }
             kort.append(
@@ -468,7 +468,7 @@
         }
         try {
             await arbok.laster;
-        } catch (e) {
+        } catch {
             arbok.laster = null;
             $('a-melding').textContent = 'Fikk ikke lastet årboka. Sjekk dekningen og prøv igjen.';
             $('a-melding').hidden = false;
@@ -578,25 +578,230 @@
             : 'Boka kan ikke bestilles før feilen over er rettet.';
     }
 
-    function punktRad(punkt) {
-        const rad = el('div', 'punkt');
-        const tittel = el('label', 'felt');
-        const tittelFelt = el('input');
-        tittelFelt.type = 'text';
-        tittelFelt.maxLength = 60;
-        tittelFelt.placeholder = 'Slik bruker du TV-en';
-        tittelFelt.value = punkt.tittel || '';
-        tittel.append(el('span', null, 'Overskrift'), tittelFelt);
+    // Delene i gjestemappa: overskrift, hjelpetekst og et eksempel. Nøklene er de samme som DELER i src/info.js.
+    const GRUPPER = [
+        ['Ankomst og avreise', ['ankomst', 'parkering', 'avreise']],
+        ['I boligen', ['wifi', 'tv', 'vask', 'torke', 'varme', 'avfall', 'regler']],
+        ['I nærområdet', ['turer', 'transport', 'butikker']],
+        ['Kontakt', ['kontakt']]
+    ];
+    const DELER = {
+        ankomst: ['Innsjekk og utsjekk', 'Tider, nøkkel og hvordan gjestene kommer inn.', 'Nøkkelen ligger i nøkkelboksen til høyre for døra. Koden får dere på SMS dagen før.'],
+        parkering: ['Parkering', 'Hvor gjestene kan stå, og hva det koster.', 'Dere kan parkere på plassen foran huset. Ikke stå foran garasjen til naboen.'],
+        avreise: ['Før dere drar', 'Det gjestene skal gjøre ved utsjekk.', 'Ta med søppelet, start oppvaskmaskinen og legg nøkkelen tilbake i nøkkelboksen.'],
+        wifi: ['Wifi', 'Nettverk og passord. Gjestene kan kopiere passordet.', 'Ruteren står i gangen. Skru den av og på hvis nettet faller ut.'],
+        tv: ['TV og strømming', 'Fjernkontroller, kanaler og strømmetjenester.', 'Slå på med den svarte fjernkontrollen. Trykk Home og velg NRK TV eller Netflix. Logg ut av egne kontoer før dere drar.'],
+        vask: ['Vaskemaskin', 'Programmer og hvor vaskemiddelet står.', 'Vaskemiddel står i skapet over maskinen. Vanlig vask er program Bomull på 40 grader.'],
+        torke: ['Tørketrommel', 'Programmer, lofilter og vannbeholder.', 'Tøm lofilteret etter hver tørk. Vannbeholderen øverst til venstre tømmes i vasken.'],
+        varme: ['Varme og peis', 'Varmepumpe, ovner, ved og fyring.', 'Varmepumpa styres med fjernkontrollen på veggen. Ved ligger i boden, og spjeldet skal stå åpent når dere fyrer.'],
+        avfall: ['Søppel og kildesortering', 'Hva som skal hvor, og når det hentes.', 'Restavfall og matavfall i den grønne dunken ved porten. Plast skylles og legges i egen pose.'],
+        regler: ['Husregler', 'Røyking, husdyr, ro og antall gjester.', 'Ingen røyking inne. Ro i huset etter kl. 23. Husdyr etter avtale.'],
+        turer: ['Turer i nærheten', 'Turer, badeplasser og utsiktspunkter.', 'Fin tur til toppen, to timer tur-retur. Stien starter ved parkeringsplassen.'],
+        transport: ['Buss og transport', 'Holdeplasser, rutetider og taxi.', 'Bussen til sentrum går fra holdeplassen 300 meter nedi veien, omtrent en gang i timen.'],
+        butikker: ['Butikker og spisesteder', 'Nærmeste butikk, bakeri og steder å spise.', 'Nærmeste butikk ligger fem minutter unna med bil. Bakeriet på brygga åpner kl. 8.'],
+        kontakt: ['Kontakt og nødhjelp', 'Hvem gjestene ringer. Vises til alle som skanner skiltet.', 'Ring meg på 900 00 000 hvis noe er galt. Brann 110, politi 112, ambulanse 113.']
+    };
+    const MAKS = { egne: 8, bilder: 4, lenker: 5 };
+
+    function innfelt(tekst, felt, type, maks) {
+        const ramme = el('label', 'felt');
+        const inn = el('input');
+        inn.type = type;
+        if (maks) inn.maxLength = maks;
+        inn.dataset.felt = felt;
+        inn.autocomplete = 'off';
+        ramme.append(el('span', null, tekst), inn);
+        return ramme;
+    }
+
+    function minibilde(navn, adresse, oppdater) {
+        const figur = el('figure', 'minibilde');
+        figur.dataset.navn = navn;
+        const img = el('img');
+        img.src = adresse;
+        img.alt = '';
+        const fjern = el('button', null, 'Fjern');
+        fjern.type = 'button';
+        fjern.setAttribute('aria-label', 'Fjern bildet');
+        fjern.addEventListener('click', () => {
+            figur.remove();
+            oppdater();
+        });
+        figur.append(img, fjern);
+        return figur;
+    }
+
+    function lenkerad(lenke, oppdater) {
+        const rad = el('div', 'lenkerad');
+        const tittel = el('input');
+        tittel.type = 'text';
+        tittel.maxLength = 60;
+        tittel.placeholder = 'Navn, for eksempel Busstider';
+        tittel.setAttribute('aria-label', 'Navn på lenken');
+        tittel.value = lenke.tittel || '';
+        const adresse = el('input');
+        adresse.type = 'text';
+        adresse.inputMode = 'url';
+        adresse.maxLength = 500;
+        adresse.placeholder = 'Nettadresse, for eksempel akt.no/reise';
+        adresse.autocapitalize = 'off';
+        adresse.spellcheck = false;
+        adresse.setAttribute('aria-label', 'Nettadresse');
+        adresse.value = lenke.adresse || '';
+        const fjern = el('button', 'knapp lys liten fare', 'Fjern');
+        fjern.type = 'button';
+        fjern.setAttribute('aria-label', 'Fjern lenken');
+        fjern.addEventListener('click', () => {
+            rad.remove();
+            oppdater();
+        });
+        rad.append(tittel, adresse, fjern);
+        return rad;
+    }
+
+    async function lastOppBilde(fil) {
+        let blob;
+        try {
+            blob = await window.krympBilde(fil);
+        } catch (e) {
+            throw new Error(e.message === 'stort' ? 'Bildet ble for stort. Prøv et annet.' : 'Kunne ikke lese bildet. Prøv et annet.');
+        }
+        let svar;
+        try {
+            svar = await fetch('/api/eier/bilde', { method: 'POST', headers: { Authorization: 'Bearer ' + nokkel, 'Content-Type': 'image/jpeg' }, body: blob });
+        } catch {
+            throw new Error('Fikk ikke kontakt. Sjekk dekningen og prøv igjen.');
+        }
+        const data = await svar.json().catch(() => ({}));
+        if (!svar.ok) throw new Error(data.feil || 'Noe gikk galt. Prøv igjen.');
+        return { navn: data.navn, adresse: URL.createObjectURL(blob) };
+    }
+
+    // Feltene til en del: det som er særegent for typen, så forklaring, bilder og lenker.
+    function delInnhold(type, del, eksempel) {
+        const boks = el('div', 'del__innhold');
+        if (type === 'eget') {
+            const tittel = innfelt('Overskrift', 'tittel', 'text', 60);
+            tittel.querySelector('input').placeholder = 'Badstua';
+            boks.append(tittel);
+        }
+        if (type === 'ankomst') {
+            const tider = el('div', 'rad');
+            tider.append(innfelt('Innsjekk fra', 'innsjekk', 'time'), innfelt('Utsjekk innen', 'utsjekk', 'time'));
+            boks.append(tider);
+        }
+        if (type === 'wifi') {
+            const passord = innfelt('Passord', 'passord', 'text', 80);
+            passord.querySelector('span').append(' ', el('small', null, '(vises til alle som skanner skiltet)'));
+            passord.querySelector('input').autocapitalize = 'off';
+            passord.querySelector('input').spellcheck = false;
+            boks.append(innfelt('Navn på nettverket', 'navn', 'text', 80), passord);
+        }
+
         const tekst = el('label', 'felt');
-        const tekstFelt = el('textarea');
-        tekstFelt.maxLength = 1500;
-        tekstFelt.value = punkt.tekst || '';
-        tekst.append(el('span', null, 'Tekst'), tekstFelt);
+        const tekstfelt = el('textarea');
+        tekstfelt.maxLength = 1500;
+        tekstfelt.dataset.felt = 'tekst';
+        tekstfelt.placeholder = eksempel;
+        const merkelapp = el('span', null, type === 'wifi' ? 'Mer om nettet ' : 'Forklaring');
+        if (type === 'wifi') merkelapp.append(el('small', null, '(valgfritt)'));
+        tekst.append(merkelapp, tekstfelt);
+
+        const bilder = el('div', 'del__bilder');
+        const lenker = el('div', 'del__lenker');
+        const feil = el('p', 'del__feil');
+        feil.setAttribute('role', 'alert');
+        const knapper = el('div', 'del__knapper');
+        const nyttBilde = el('label', 'knapp lys liten', 'Legg til bilde');
+        const fil = el('input');
+        fil.type = 'file';
+        fil.accept = 'image/*';
+        nyttBilde.append(fil);
+        const nyLenke = el('button', 'knapp lys liten', 'Legg til lenke');
+        nyLenke.type = 'button';
+        knapper.append(nyttBilde, nyLenke);
+
+        const oppdater = () => {
+            bilder.hidden = !bilder.children.length;
+            nyttBilde.hidden = bilder.children.length >= MAKS.bilder;
+            nyLenke.hidden = lenker.children.length >= MAKS.lenker;
+        };
+        fil.addEventListener('change', async () => {
+            const valgt = fil.files[0];
+            fil.value = '';
+            if (!valgt) return;
+            feil.textContent = '';
+            nyttBilde.firstChild.textContent = 'Laster opp ...';
+            try {
+                const bilde = await lastOppBilde(valgt);
+                bilder.append(minibilde(bilde.navn, bilde.adresse, oppdater));
+            } catch (e) {
+                feil.textContent = e.message;
+            }
+            nyttBilde.firstChild.textContent = 'Legg til bilde';
+            oppdater();
+        });
+        nyLenke.addEventListener('click', () => {
+            const rad = lenkerad({}, oppdater);
+            lenker.append(rad);
+            oppdater();
+            rad.querySelector('input').focus();
+        });
+
+        boks.append(tekst, bilder, lenker, feil, knapper);
+        boks.querySelectorAll('[data-felt]').forEach((felt) => { felt.value = del[felt.dataset.felt] || ''; });
+        (del.bilder || []).forEach((navn) => bilder.append(minibilde(navn, '/api/skilt/' + skilt.kode + '/bilde/' + navn, oppdater)));
+        (del.lenker || []).forEach((lenke) => lenker.append(lenkerad(lenke, oppdater)));
+        oppdater();
+        return boks;
+    }
+
+    // En fast del med avkrysning. Innholdet vises når den er krysset av.
+    function fastDel(type, del) {
+        const [tittel, hjelp, eksempel] = DELER[type];
+        const rad = el('div', 'del');
+        rad.dataset.type = type;
+        const kryss = el('label', 'kryss');
+        const boks = el('input');
+        boks.type = 'checkbox';
+        boks.checked = !!del;
+        const tekst = el('span', null, tittel);
+        tekst.append(el('small', null, hjelp));
+        kryss.append(boks, tekst);
+        const innhold = delInnhold(type, del || {}, eksempel);
+        innhold.hidden = !del;
+        boks.addEventListener('change', () => { innhold.hidden = !boks.checked; });
+        rad.append(kryss, innhold);
+        return rad;
+    }
+
+    function egenDel(del) {
+        const rad = el('div', 'del');
+        rad.dataset.type = 'eget';
+        const innhold = delInnhold('eget', del, 'Badstua står klar til bruk. Skru på ovnen en time før.');
         const fjern = el('button', 'knapp lys liten fare', 'Fjern punktet');
         fjern.type = 'button';
-        fjern.addEventListener('click', () => rad.remove());
-        rad.append(tittel, tekst, fjern);
+        fjern.addEventListener('click', () => {
+            rad.remove();
+            visNyttPunkt();
+        });
+        innhold.querySelector('.del__knapper').append(fjern);
+        rad.append(innhold);
         return rad;
+    }
+
+    function visNyttPunkt() {
+        $('nytt-punkt').hidden = $('i-egne').children.length >= MAKS.egne;
+    }
+
+    function lesDel(rad) {
+        const del = {
+            type: rad.dataset.type,
+            bilder: [...rad.querySelectorAll('.minibilde')].map((bilde) => bilde.dataset.navn),
+            lenker: [...rad.querySelectorAll('.lenkerad')].map((lenke) => ({ tittel: lenke.children[0].value, adresse: lenke.children[1].value }))
+        };
+        rad.querySelectorAll('[data-felt]').forEach((felt) => { del[felt.dataset.felt] = felt.value; });
+        return del;
     }
 
     function fyllInnstillinger() {
@@ -611,24 +816,20 @@
         $('i-epost-snart').hidden = epostAktiv;
         $('i-utleie').hidden = skilt.type !== 'utleie';
         if (skilt.type !== 'utleie') return;
-        $('i-innsjekk').value = info.innsjekk || '';
-        $('i-utsjekk').value = info.utsjekk || '';
-        $('i-wifi-navn').value = info.wifiNavn || '';
-        $('i-wifi-passord').value = info.wifiPassord || '';
-        $('i-punkter').replaceChildren(...(info.punkter || []).map(punktRad));
+        const deler = info.deler || [];
+        $('i-deler').replaceChildren(...GRUPPER.flatMap(([navn, typer]) => [
+            el('h3', 'gruppe', navn),
+            ...typer.map((type) => fastDel(type, deler.find((del) => del.type === type)))
+        ]));
+        $('i-egne').replaceChildren(...deler.filter((del) => del.type === 'eget').map(egenDel));
+        visNyttPunkt();
     }
 
     function lesInnstillinger() {
         const info = { velkomst: $('i-velkomst').value };
         if (skilt.type === 'utleie') {
-            info.innsjekk = $('i-innsjekk').value;
-            info.utsjekk = $('i-utsjekk').value;
-            info.wifiNavn = $('i-wifi-navn').value;
-            info.wifiPassord = $('i-wifi-passord').value;
-            info.punkter = [...$('i-punkter').children].map((rad) => ({
-                tittel: rad.querySelector('input').value,
-                tekst: rad.querySelector('textarea').value
-            }));
+            const valgte = [...$('i-deler').querySelectorAll('.del')].filter((rad) => rad.querySelector('.kryss input').checked);
+            info.deler = [...valgte, ...$('i-egne').children].map(lesDel);
         }
         return {
             navn: $('i-navn').value,
@@ -638,6 +839,29 @@
             tipsArbok: $('i-tips').checked,
             info
         };
+    }
+
+    // Oversettelsen gjøres etter at det er lagret. Spør til den er ferdig, og si fra hvis den ikke blir det.
+    let oversettelse = 0;
+    async function ventPaOversettelse() {
+        const denne = ++oversettelse;
+        for (let runde = 0; runde < 12; runde++) {
+            await new Promise((ferdig) => setTimeout(ferdig, 3000));
+            if (denne !== oversettelse) return;
+            let data;
+            try {
+                data = await api('/api/eier');
+            } catch {
+                continue;
+            }
+            if (denne !== oversettelse) return;
+            if (!data.uoversatt) {
+                skilt.info = data.skilt.info;
+                $('lagret').textContent = 'Lagret. Gjestene kan lese teksten på norsk, engelsk og tysk.';
+                return;
+            }
+        }
+        $('lagret').textContent = 'Lagret. Noe av teksten er ikke oversatt til engelsk og tysk ennå, så gjestene ser den på norsk. Trykk Lagre igjen om litt.';
     }
 
     function tegnQr(adresse) {
@@ -835,9 +1059,10 @@
     setInterval(oppdater, 60000);
 
     $('nytt-punkt').addEventListener('click', () => {
-        if ($('i-punkter').children.length >= 12) return;
-        const rad = punktRad({});
-        $('i-punkter').append(rad);
+        if ($('i-egne').children.length >= MAKS.egne) return;
+        const rad = egenDel({});
+        $('i-egne').append(rad);
+        visNyttPunkt();
         rad.querySelector('input').focus();
     });
 
@@ -845,11 +1070,20 @@
         hendelse.preventDefault();
         $('lagre').disabled = true;
         $('lagret').className = 'varsel';
+        oversettelse++;
         try {
-            skilt = (await api('/api/eier', 'PATCH', lesInnstillinger())).skilt;
+            const svar = await api('/api/eier', 'PATCH', lesInnstillinger());
+            skilt = svar.skilt;
             tegnSkilt();
             fyllInnstillinger();
-            $('lagret').textContent = 'Lagret.';
+            if (svar.oversetter) {
+                $('lagret').textContent = 'Lagret. Oversetter til engelsk og tysk ...';
+                ventPaOversettelse();
+            } else {
+                $('lagret').textContent = svar.uoversatt
+                    ? 'Lagret. Teksten er ikke oversatt til engelsk og tysk ennå, så gjestene ser den på norsk. Trykk Lagre igjen om litt.'
+                    : 'Lagret.';
+            }
         } catch (e) {
             $('lagret').className = 'varsel feil';
             $('lagret').textContent = e.message;

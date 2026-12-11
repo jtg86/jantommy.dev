@@ -6,7 +6,6 @@ export const GRENSER = {
     perAvsenderTime: 5,
     perSkiltDogn: 60,
     perSkiltAr: 300,
-    punkter: 12,
     punktTittel: 60,
     kortTekst: 80
 };
@@ -108,8 +107,37 @@ export function lesObjekt(tekst) {
     }
 }
 
+// Gjestemapper lagret før delene kom hadde innsjekk, utsjekk og wifi som egne felt, og punkter med tittel og tekst.
+function fraGammelGjestemappe(info) {
+    const klokke = (tekst) => {
+        const treff = /(\d{1,2})(?:[:.](\d{2}))?/.exec(tekst || '');
+        return treff && Number(treff[1]) < 24 && Number(treff[2] || 0) < 60 ? treff[1].padStart(2, '0') + ':' + (treff[2] || '00') : '';
+    };
+    const deler = [];
+    if (info.innsjekk || info.utsjekk) {
+        const utenKlokke = [['Innsjekk', info.innsjekk], ['Utsjekk', info.utsjekk]].filter(([, tekst]) => tekst && !klokke(tekst));
+        deler.push({
+            type: 'ankomst',
+            innsjekk: klokke(info.innsjekk),
+            utsjekk: klokke(info.utsjekk),
+            tekst: utenKlokke.map(([navn, tekst]) => navn + ': ' + tekst).join('\n'),
+            bilder: [],
+            lenker: []
+        });
+    }
+    if (info.wifiNavn || info.wifiPassord) {
+        deler.push({ type: 'wifi', navn: info.wifiNavn || '', passord: info.wifiPassord || '', tekst: '', bilder: [], lenker: [] });
+    }
+    for (const punkt of Array.isArray(info.punkter) ? info.punkter : []) {
+        deler.push({ type: 'eget', tittel: punkt.tittel, tekst: punkt.tekst, bilder: [], lenker: [] });
+    }
+    return { velkomst: info.velkomst || '', deler };
+}
+
+// Det eieren har lagt inn. For utleie er det en gjestemappe av deler, se src/info.js.
 export function lesInfo(skilt) {
-    return lesObjekt(skilt.info);
+    const info = lesObjekt(skilt.info);
+    return skilt.type === 'utleie' && !Array.isArray(info.deler) ? fraGammelGjestemappe(info) : info;
 }
 
 export function visHilsen(rad) {

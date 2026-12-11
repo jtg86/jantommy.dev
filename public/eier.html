@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer">
     <title>Eierside · Takk for turen</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a8321f'/%3E%3Cpath d='M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z' fill='%23f7f2ea'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/bok.css?v=9">
+    <link rel="stylesheet" href="/bok.css?v=10">
 </head>
 <body>
     <header class="topp">
@@ -165,6 +165,7 @@
                     <label class="felt">
                         <span>Velkomsttekst til gjestene <small>(valgfritt)</small></span>
                         <textarea id="i-velkomst" maxlength="1500"></textarea>
+                        <small>Skriv på norsk. Gjester som velger engelsk eller tysk, får teksten oversatt.</small>
                     </label>
                     <label class="kryss">
                         <input type="checkbox" id="i-gjestebok">
@@ -189,18 +190,12 @@
                     </fieldset>
 
                     <fieldset id="i-utleie" hidden>
-                        <legend>Praktisk informasjon</legend>
-                        <div class="rad">
-                            <label class="felt"><span>Innsjekk</span><input type="text" id="i-innsjekk" maxlength="80" placeholder="Fra kl. 15"></label>
-                            <label class="felt"><span>Utsjekk</span><input type="text" id="i-utsjekk" maxlength="80" placeholder="Innen kl. 11"></label>
-                        </div>
-                        <label class="felt"><span>Navn på wifi</span><input type="text" id="i-wifi-navn" maxlength="80" autocomplete="off"></label>
-                        <label class="felt">
-                            <span>Passord til wifi <small>(vises til alle som skanner skiltet)</small></span>
-                            <input type="text" id="i-wifi-passord" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false">
-                        </label>
-                        <div id="i-punkter"></div>
-                        <button type="button" class="knapp lys liten" id="nytt-punkt">Legg til et punkt</button>
+                        <legend>Gjestemappa</legend>
+                        <p class="hjelp">Kryss av for det gjestene trenger, og skriv på norsk. Du kan legge til bilder og lenker. Teksten blir oversatt til engelsk og tysk når du lagrer, og gjestene velger språk selv.</p>
+                        <div id="i-deler"></div>
+                        <h3 class="gruppe">Egne punkter</h3>
+                        <div id="i-egne"></div>
+                        <button type="button" class="knapp lys liten" id="nytt-punkt">Legg til et eget punkt</button>
                     </fieldset>
 
                     <p class="varsel" id="lagret" role="status" hidden></p>
@@ -229,6 +224,7 @@
     <p class="lagrer" id="a-status" role="status" hidden></p>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="/eier.js?v=7"></script>
+    <script src="/krymp.js?v=1"></script>
+    <script src="/eier.js?v=8"></script>
 </body>
 </html>
