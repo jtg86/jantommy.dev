@@ -19,3 +19,11 @@
 
 /museum/*
   ! Content-Security-Policy
+  X-Robots-Tag: noindex
+
+# Ikke i søk før plassholderne er fylt ut og sidene er lenket.
+/vilkar
+  X-Robots-Tag: noindex
+
+/personvern
+  X-Robots-Tag: noindex
