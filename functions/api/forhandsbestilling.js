@@ -1,4 +1,4 @@
-import { EPOST, feil, json, rens, sha256 } from '../../src/felles.js';
+import { EPOST, SKILTFARGER, feil, json, rens, sha256 } from '../../src/felles.js';
 import { forhandTilMeg, tilMeg } from '../../src/epost.js';
 
 const PER_TIME = 5;
@@ -27,6 +27,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const navn = rens(inn.navn).replace(/\s+/g, ' ');
     const epost = rens(inn.epost).toLowerCase();
     if (!bruk || !stil) return feil(400, 'Velg hvor skiltet skal henge og stil.');
+    // Uten farger brukes stilens egne.
+    const lys = rens(inn.lys), mork = rens(inn.mork);
+    if ((lys && !Object.hasOwn(SKILTFARGER.lys, lys)) || (mork && !Object.hasOwn(SKILTFARGER.mork, mork))) return feil(400, 'Velg farger fra lista.');
+    // Utleieskiltene har fot eller oppheng med fra før.
+    const fot = inn.fot === true && bruk !== 'utleie' ? 1 : 0;
     if (skiltnavn.length > 22) return feil(400, 'Navnet på skiltet kan ha inntil 22 tegn.');
     if (navn.length > 60) return feil(400, 'Navnet ditt kan ha inntil 60 tegn.');
     if (epost.length > 120 || !EPOST.test(epost)) return feil(400, 'Skriv inn en gyldig e-postadresse.');
@@ -39,8 +44,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
 
     const rad = await env.DB.prepare(
-        'INSERT INTO forhandsbestilling (bruk, stil, skiltnavn, navn, epost, gave, arbok, avsender) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *'
-    ).bind(bruk, stil, skiltnavn, navn, epost, inn.gave ? 1 : 0, inn.arbok ? 1 : 0, avsender).first();
+        'INSERT INTO forhandsbestilling (bruk, stil, skiltnavn, navn, epost, gave, arbok, lys, mork, fot, avsender) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *'
+    ).bind(bruk, stil, skiltnavn, navn, epost, inn.gave ? 1 : 0, inn.arbok ? 1 : 0, lys, mork, fot, avsender).first();
     waitUntil(tilMeg(env, forhandTilMeg(rad)));
     return json({ ok: true }, 201);
 }

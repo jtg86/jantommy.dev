@@ -3,6 +3,8 @@
 // kontoen, altså til deg (EPOST_TIL_MEG). E-post til eiere og kunder sendes først når
 // EPOST_TIL_ALLE er "ja", og det krever Workers Paid. Koden brukes også av verktoy/bestilling.mjs.
 
+import { PRIS_FOT, SKILTFARGER } from './felles.js';
+
 export const SIDE = 'https://takkforturen.no';
 export const AVSENDER = { address: 'post@takkforturen.no', name: 'Takk for turen' };
 
@@ -59,6 +61,12 @@ function adresselinjer(a) {
     return [a.fornavn + ' ' + a.etternavn, a.adresse1, a.adresse2 || null, a.postnummer + ' ' + a.poststed].filter(Boolean);
 }
 
+// Fargene i en forhåndsbestilling som tekst. Tomme felt er bestillinger uten fargevalg.
+export function skiltfarger(f) {
+    if (!f.lys && !f.mork) return 'stilens egne';
+    return (SKILTFARGER.lys[f.lys] || 'stilens lyse') + ' og ' + (SKILTFARGER.mork[f.mork] || 'stilens mørke');
+}
+
 export function forhandTilMeg(f) {
     return {
         emne: 'Forhåndsbestilling til ' + BRUK[f.bruk] + (f.skiltnavn ? ': «' + f.skiltnavn + '»' : ''),
@@ -67,6 +75,8 @@ export function forhandTilMeg(f) {
             'Ny forhåndsbestilling ' + f.id + ' på takkforturen.no.',
             '',
             'Skilt: ' + BRUK[f.bruk] + ', ' + f.stil + (f.skiltnavn ? ', «' + f.skiltnavn + '»' : ', uten navn'),
+            'Farger: ' + skiltfarger(f),
+            'Fot: ' + (f.fot ? 'ja, ' + PRIS_FOT + ' kr ekstra' : 'nei'),
             'Navn: ' + (f.navn || '(ikke oppgitt)'),
             'E-post: ' + f.epost,
             'Gave: ' + (f.gave ? 'ja' : 'nei'),

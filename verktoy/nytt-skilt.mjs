@@ -38,5 +38,5 @@ if (valg.lokal || valg.prod) {
     console.log('Ikke lagret. Kjør denne SQL-en mot databasen, eller bruk --lokal eller --prod:\n' + sql + '\n');
 }
 
-console.log('Skilt (graveres som QR):      ' + valg.domene + '/s/' + kode);
+console.log('Skilt (printes som QR):       ' + valg.domene + '/s/' + kode);
 console.log('Eierkort (hemmelig, vises nå): ' + valg.domene + '/eier#' + nokkel);

@@ -3,31 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Takk for turen | Digital hyttebok og loggbok på et skilt i tre</title>
-<meta name="description" content="Takk for turen er et lasergravert QR-skilt i tre. Gjestene skanner koden og skriver i hytteboka eller loggboka, med bilde fra turen. Ingen app og ingen innlogging.">
+<title>Takk for turen | Digital hyttebok og loggbok på et 3D-printet skilt</title>
+<meta name="description" content="Takk for turen er et 3D-printet skilt med QR-kode. Gjestene skanner koden og skriver i hytteboka eller loggboka, med bilde fra turen. Ingen app og ingen innlogging.">
 <meta name="theme-color" content="#1e1510">
 <link rel="canonical" href="https://takkforturen.no/">
 <meta property="og:site_name" content="Takk for turen">
 <meta property="og:title" content="Takk for turen">
-<meta property="og:description" content="Hytteboka som gjestene faktisk skriver i. Et lasergravert skilt i tre, med digital hyttebok eller loggbok bak koden.">
+<meta property="og:description" content="Hytteboka som gjestene faktisk skriver i. Et 3D-printet skilt i fargene du velger, med digital hyttebok eller loggbok bak koden.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://takkforturen.no/">
 <meta property="og:image" content="https://takkforturen.no/bilder/deling.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23a8321f'/><path d='M16 23.5c-6-4.6-8-7.6-8-10.4 0-2.4 1.8-4.1 4-4.1 1.6 0 3 .9 4 2.4 1-1.5 2.4-2.4 4-2.4 2.2 0 4 1.7 4 4.1 0 2.8-2 5.8-8 10.4z' fill='%23f7f2ea'/></svg>">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-        <filter id="aarer-furu" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="4" seed="11"/>
-            <feColorMatrix type="matrix" values="0 0 0 0 0.50  0 0 0 0 0.30  0 0 0 0 0.12  2.2 0 0 0 -0.95"/>
-        </filter>
-        <filter id="aarer-bjork" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.2" numOctaves="3" seed="4"/>
-            <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.47  0 0 0 0 0.28  1.5 0 0 0 -0.66"/>
+        <pattern id="plast-lag" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="2.4" height="1.2" fill="#fff" opacity=".1"/>
+            <rect y="1.2" width="2.4" height="1.2" fill="#000" opacity=".05"/>
+        </pattern>
+        <linearGradient id="plast-lys" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+            <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+        </linearGradient>
+        <linearGradient id="plast-kant" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".75"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+        </linearGradient>
+        <filter id="hevet" x="-4%" y="-4%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation=".9"/>
+            <feOffset dx="1.1" dy="1.8"/>
+            <feComponentTransfer result="skygge"><feFuncA type="linear" slope=".38"/></feComponentTransfer>
+            <feOffset in="SourceGraphic" dx=".55" dy=".9"/>
+            <feColorMatrix type="matrix" values=".58 0 0 0 0  0 .58 0 0 0  0 0 .58 0 0  0 0 0 1 0" result="side"/>
+            <feMerge><feMergeNode in="skygge"/><feMergeNode in="side"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
     </defs>
 </svg>
@@ -53,7 +68,7 @@
 
         <div class="helt">
             <div class="helt__tekst">
-                <p class="merke" id="t-merke">Digital hyttebok på et skilt i tre</p>
+                <p class="merke" id="t-merke">Digital hyttebok på et 3D-printet skilt</p>
                 <h1 id="t-h1">Hytteboka som gjestene faktisk skriver i</h1>
                 <p class="helt__ingress" id="t-ingress">Heng skiltet ved døra. Gjestene skanner koden, skriver noen ord og legger ved et bilde fra turen. Ingen app og ingen innlogging. Du sitter igjen med hele hytteåret, samlet på ett sted.</p>
                 <div class="helt__valg">
@@ -124,29 +139,31 @@
         <div class="ramme">
             <div class="tittel" data-vis>
                 <p class="merke">Skiltet</p>
-                <h2>Lasergravert i tre, i to stiler</h2>
-                <p>Koden brennes inn i treverket og tåler både fyring og sjøluft. Du velger stil og hvilket navn som skal stå på skiltet.</p>
+                <h2>3D-printet i to farger, i to stiler</h2>
+                <p>Koden, teksten og pynten printes i egen farge og ligger hevet på platen. Du velger stil, farger og hvilket navn som skal stå på skiltet.</p>
             </div>
             <div class="stiler" data-vis="barn">
                 <div class="stil">
                     <div class="skilt" data-skilt="norsk"></div>
                     <div class="stil__tekst">
                         <h3 id="st-norsk-h">Norsk stil</h3>
-                        <p id="st-norsk-p">Furu med karveskurd i kanten og seksbladrose i hjørnene.</p>
+                        <p id="st-norsk-p">Kremhvit plate med karveskurd i kanten og seksbladrose i hjørnene, i låverødt.</p>
                     </div>
                 </div>
                 <div class="stil">
                     <div class="skilt" data-skilt="moderne"></div>
                     <div class="stil__tekst">
                         <h3 id="st-moderne-h">Moderne</h3>
-                        <p id="st-moderne-p">Lys bjørkefiner, avrundede hjørner og en tynn linje.</p>
+                        <p id="st-moderne-p">Hvit plate med avrundede hjørner, en tynn linje og kode i kullsvart.</p>
                     </div>
                 </div>
             </div>
             <ul class="fakta">
-                <li><b id="t-maal">15 × 15 cm</b> og 6 mm tykt</li>
-                <li><b>Ditt navn</b> gravert under koden</li>
+                <li><b>Størrelse</b> <span id="t-maal">15 × 15 cm</span></li>
+                <li><b>Dine farger</b> på plate og kode</li>
+                <li><b>Ditt navn</b> under koden</li>
                 <li><b id="t-feste">Oppheng</b> følger med</li>
+                <li class="bare-bok"><b>Fot</b> til hylla for 79 kr</li>
                 <li><b>Koden virker</b> med kameraet på alle mobiler</li>
             </ul>
         </div>
@@ -209,7 +226,7 @@
                 <div class="gave__tekst">
                     <p class="merke">Gi det bort</p>
                     <h2 id="g-h2">Gaven til den som har alt, og en hytte</h2>
-                    <p id="g-tekst">Har du fått låne en hytte i påsken, eller skal du på hyttebesøk? Skiltet er gaven til vertskapet som faktisk blir brukt. Du velger stil, og mottakeren setter opp resten selv ved å skanne koden. Navnet på hytta kan graveres inn, eller stå tomt hvis du ikke vet det.</p>
+                    <p id="g-tekst">Har du fått låne en hytte i påsken, eller skal du på hyttebesøk? Skiltet er gaven til vertskapet som faktisk blir brukt. Du velger stil, og mottakeren setter opp resten selv ved å skanne koden. Skiltet kan ha navnet på hytta, eller stå uten navn hvis du ikke vet det.</p>
                 </div>
                 <a class="knapp" href="#bestill">Bestill som gave</a>
             </div>
@@ -254,6 +271,17 @@
                 </div>
             </fieldset>
 
+            <fieldset class="felt">
+                <legend id="l-lys">Farge på platen</legend>
+                <div class="velg velg--farge" id="f-lys"></div>
+            </fieldset>
+
+            <fieldset class="felt">
+                <legend id="l-mork">Farge på kode og tekst</legend>
+                <div class="velg velg--farge" id="f-mork"></div>
+                <small>Koden er alltid mørk på lys bunn, så mobilen leser den lett.</small>
+            </fieldset>
+
             <div class="felt">
                 <label for="f-skiltnavn" id="l-skiltnavn">Navn på skiltet</label>
                 <input type="text" id="f-skiltnavn" maxlength="22" value="Fjellro" autocomplete="off">
@@ -270,6 +298,11 @@
                     <input type="email" id="f-epost" autocomplete="email">
                 </div>
             </div>
+
+            <label class="kryss bare-bok" for="f-fot">
+                <input type="checkbox" id="f-fot">
+                <span>Legg til en fot, så skiltet kan stå på hylla (79 kr)</span>
+            </label>
 
             <label class="kryss" for="f-gave">
                 <input type="checkbox" id="f-gave">
@@ -302,7 +335,7 @@
         <dl class="svar" data-vis>
             <div><dt>Må gjestene laste ned en app?</dt><dd>Nei. Kameraet på mobilen åpner siden direkte, og ingen trenger å logge inn.</dd></div>
             <div><dt>Hva med dårlig dekning?</dt><dd>Siden er lett og laget for svakt nett. Bildene krympes på mobilen før de sendes, så en hilsen går gjennom selv med en strek dekning.</dd></div>
-            <div><dt>Kan jeg gi skiltet i gave?</dt><dd>Ja. Du velger stil, og navnet kan graveres inn eller stå tomt. Mottakeren setter opp resten selv ved å skanne koden første gang.</dd></div>
+            <div><dt>Kan jeg gi skiltet i gave?</dt><dd>Ja. Du velger stil og farger, og skiltet kan ha navn eller stå uten. Mottakeren setter opp resten selv ved å skanne koden første gang.</dd></div>
             <div><dt>Hvem kan lese det som skrives?</dt><dd>Bare du. Gjestene skriver hilsenen sin, men ser ikke hva andre har skrevet. Du leser alt på eiersiden din, og kan slette hilsener når du vil. Bestiller du årboka, velger du selv hvilke hilsener og bilder som kommer med, og gjestene får vite at hilsenen kan havne i boka.</dd></div>
             <div><dt>Hva om det kommer veldig mange gjester?</dt><dd>Det er rom for 300 hilsener i året. Årboka har inntil 40 sider inkludert, og du kan utvide den med 10 sider om gangen.</dd></div>
             <div><dt>Hva skjer når den inkluderte tiden er over?</dt><dd>Da koster tjenesten en årspris, som du ser i prisene over. Sier du opp, kan du laste ned alt innholdet først.</dd></div>
@@ -320,7 +353,7 @@
                 </svg>
                 Takk for turen
             </p>
-            <p class="bunn__tekst">Digital hyttebok og loggbok på et lasergravert skilt i tre.</p>
+            <p class="bunn__tekst">Digital hyttebok og loggbok på et 3D-printet skilt.</p>
         </div>
         <nav class="bunn__lenker" aria-label="Snarveier">
             <a href="#hytte">Til hytta</a>
@@ -332,7 +365,6 @@
     <div class="ramme bunn__merknad">Takk for turen er under oppstart. Forhåndsbestillinger sendes ikke videre ennå.</div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

@@ -14,6 +14,13 @@ export const GRENSER = {
 // Årboka: 749 kr for inntil 40 sider, 99 kr per 10 sider til. Frakt er med i prisen inntil videre.
 export const PRIS_ARBOK = { grunn: 749, sider: 40, tillegg: 99, frakt: 0, maksAntall: 5 };
 
+// Fargene kunden kan velge på skiltet: en lys og en mørk. Nøklene må være de samme som i FARGER i public/script.js.
+export const SKILTFARGER = {
+    lys: { krem: 'kremhvit', hvit: 'hvit', sand: 'sand', gra: 'lys grå' },
+    mork: { svart: 'kullsvart', rod: 'låverød', bla: 'marineblå', gronn: 'skogsgrønn', brun: 'brun' }
+};
+export const PRIS_FOT = 79;
+
 export function arbokPris(sider, antall) {
     const perBok = PRIS_ARBOK.grunn + Math.max(0, Math.ceil((sider - PRIS_ARBOK.sider) / 10)) * PRIS_ARBOK.tillegg;
     return perBok * antall + PRIS_ARBOK.frakt;

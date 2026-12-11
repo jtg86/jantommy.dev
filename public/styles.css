@@ -432,6 +432,9 @@ fieldset.felt { border: 0; margin: 0; padding: 0; min-width: 0; }
 .kryss { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer; }
 .kryss input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--aksent); }
 .skjema .kryss + .kryss { margin-top: -8px; }
+.velg--farge span { display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; }
+.velg--farge i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.28); }
+.velg--farge input:checked + span i { border-color: rgba(255,255,255,.75); }
 .skjema .knapp { justify-self: start; background: var(--aksent); color: #fff; }
 .kvittering { display: none; background: #fff; border-left: 4px solid var(--aksent); padding: 14px 16px; font-size: 15px; }
 .kvittering.vis { display: block; }
@@ -465,6 +468,14 @@ fieldset.felt { border: 0; margin: 0; padding: 0; min-width: 0; }
 :root[data-variant="bat"] .oppheng::after { left: 34%; right: 34%; }
 :root[data-variant="bat"][data-stil="moderne"] .oppheng::before,
 :root[data-variant="bat"][data-stil="moderne"] .oppheng::after { display: none; }
+
+/* Med fot står skiltet ved skjemaet på en hylle i stedet for å henge. */
+:root[data-fot="ja"] .bestill .oppheng { animation: none; }
+:root[data-fot="ja"] .bestill .oppheng::before { display: none; }
+:root[data-fot="ja"] .bestill .oppheng::after {
+    display: block; left: -14%; right: -14%; top: 100%; height: 14px; border: 0; border-radius: 2px 2px 4px 4px;
+    background: linear-gradient(#93714d, #5f4630); box-shadow: 0 16px 24px rgba(0,0,0,.5);
+}
 :root[data-variant="bat"] .skjema .knapp { background: #17384f; }
 
 /* Utleie: kort, runde hjørner og ingen tau */

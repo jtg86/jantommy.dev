@@ -1,8 +1,8 @@
 # Takk for turen
 
 The landing page for **Takk for turen** (takkforturen.no, earlier working title
-Kvist): a laser-engraved wooden QR sign with a digital guestbook behind it.
-Nothing is sold yet, and the pre-order form runs in test mode.
+Kvist): a two-colour 3D-printed QR sign with a digital guestbook behind it.
+Nothing is sold yet; the landing page takes pre-orders.
 
 Two parts:
 
@@ -40,17 +40,20 @@ One page with three front pages, chosen with the tabs or the URL hash:
   open the guest info (rental).
 
 ## The pre-order form
-`SKJEMA_ADRESSE` at the top of `script.js` is empty, so the form only shows a
-test-mode message and sends nothing. Set it to an endpoint that accepts a JSON
-`POST` to start collecting pre-orders, and add that host to `connect-src` in
-`public/_headers`.
+The form posts JSON to `/api/forhandsbestilling` (`SKJEMA_ADRESSE` at the top
+of `script.js`), which stores the row in `forhandsbestilling` and emails you.
+Besides use, style and name it carries the two colours the customer picked
+(`lys` and `mork`, keys from `SKILTFARGER` in `src/felles.js`) and whether they
+want the foot (`fot`, 79 kr, cabin and boat signs). The sign next to the form
+is redrawn with those choices. The code on it is a look-alike pattern, never a
+real QR code.
 
 ## The guestbook
 Every sign has two secrets-in-a-URL, both made by `verktoy/nytt-skilt.mjs`:
 
 | URL | Who | What |
 |---|---|---|
-| `/s/<kode>` | Guests | The QR code engraved on the sign. Write a greeting and add a photo. Guests never see what others wrote. Rental signs show check-in, wifi and guides. |
+| `/s/<kode>` | Guests | The QR code printed on the sign. Write a greeting and add a photo. Guests never see what others wrote. Rental signs show check-in, wifi and guides. |
 | `/eier#<nokkel>` | Owner | The QR code on the owner card. Read and delete greetings, edit name, welcome text and rental info. |
 
 ```bash

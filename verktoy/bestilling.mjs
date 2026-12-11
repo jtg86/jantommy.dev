@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { FORMAT, anslaOmslag, lagBokPdf } from '../public/arbok/arbok.js';
-import { arbokTilEier, statusTilKunde, tilKunde } from '../src/epost.js';
+import { arbokTilEier, skiltfarger, statusTilKunde, tilKunde } from '../src/epost.js';
 import { HILSEN_AR, ROT, hentHilsener, komma, lesFonter, lesMal, miljo, sky, stopp } from './felles.mjs';
 
 const { values: valg } = parseArgs({
@@ -92,6 +92,7 @@ function forhand() {
     const BRUK = { hytte: 'hytte', bat: 'båt', utleie: 'utleie' };
     for (const f of rader) {
         console.log('#' + f.id + '  ' + dato(f.opprettet) + '  ' + BRUK[f.bruk] + ', ' + f.stil + (f.skiltnavn ? ', «' + f.skiltnavn + '»' : '')
+            + ', ' + skiltfarger(f) + (f.fot ? ', med fot' : '')
             + '  ' + (f.navn || '(uten navn)') + ' <' + f.epost + '>' + (f.gave ? '  gave' : '') + (f.arbok ? '  vil ha årbok' : ''));
     }
     console.log('\n' + rader.length + (rader.length === 1 ? ' forhåndsbestilling.' : ' forhåndsbestillinger.'));
